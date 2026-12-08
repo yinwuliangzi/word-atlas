@@ -26,7 +26,9 @@ const LLM_BASE_URL = (process.env.LLM_BASE_URL || "https://api.deepseek.com").tr
 const LLM_MODEL = (process.env.LLM_MODEL || "deepseek-chat").trim();
 const LLM_TIMEOUT = Number(process.env.LLM_TIMEOUT_MS || 120000);
 const DEMO_MODE = !LLM_API_KEY;
-const ACCOUNTS_FILE = path.join(DATA_DIR, "accounts.json");
+const ACCOUNTS_FILE = process.env.ACCOUNTS_FILE
+  ? path.resolve(process.env.ACCOUNTS_FILE)
+  : path.join(DATA_DIR, "accounts.json");
 const SESSION_COOKIE = "wa_session";
 const SESSION_DAYS = 30;
 const GENERATION_PER_IP_HOUR = Number(process.env.GENERATION_PER_IP_HOUR || 6);
@@ -647,7 +649,7 @@ function authUser(req) {
 function persistAccounts() {
   persistQueue = persistQueue
     .then(async () => {
-      await fsp.mkdir(DATA_DIR, { recursive: true });
+      await fsp.mkdir(path.dirname(ACCOUNTS_FILE), { recursive: true });
       const tmp = ACCOUNTS_FILE + ".tmp";
       await fsp.writeFile(tmp, JSON.stringify(accounts, null, 2), "utf8");
       await fsp.rename(tmp, ACCOUNTS_FILE);

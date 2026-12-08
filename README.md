@@ -161,12 +161,13 @@ word-atlas/
 
 ## 部署
 
-仓库里带了 `Dockerfile`，可以部署到 Render / Railway / Fly.io / 任意支持 Docker 的平台：
+完整部署步骤见 [DEPLOY.md](DEPLOY.md)。
 
-- 构建命令：`docker build -t word-atlas .`
-- 运行：`docker run -p 8080:8080 -e LLM_API_KEY=... -e LLM_BASE_URL=https://api.deepseek.com -e LLM_MODEL=deepseek-chat word-atlas`
-- 平台环境变量里设置 `LLM_API_KEY`；**不要把 key 写进仓库**。
-- 服务监听 `HOST=0.0.0.0`、`PORT=8080`（Dockerfile 已设置）。
+- `render.yaml`：Render Blueprint，含持久磁盘、账号文件路径、额度限制
+- `Dockerfile`：任意 Docker 平台
+- 临时公网：`ssh -R 80:127.0.0.1:8787 nokey@localhost.run`
+
+> 公开站点会消耗模型额度，已内置每 IP 6 次/小时、全局 120 次/天的默认限制。可通过环境变量调整。
 
 ## 发布到 GitHub
 
