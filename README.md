@@ -145,12 +145,20 @@ word-atlas/
 
 ## 发布到 GitHub
 
-本地仓库准备好后，在 GitHub Desktop：
+已发布为私有仓库：
 
-1. **File → Add local repository**，选择 `D:\deepseek_work\word-atlas`
-2. 右上角 **Publish repository**
-3. 取消勾选 “Keep this code private” 如果要公开；否则保持私有
-4. Publish
+**https://github.com/yinwuliangzi/word-atlas**
+
+本地修改后：
+
+```powershell
+cd D:\deepseek_work\word-atlas
+git add .
+git commit -m "update"
+git push origin main
+```
+
+如需公开：GitHub → Settings → General → Danger Zone → Change visibility。
 
 `.env` 已被 `.gitignore` 排除，API key 不会进仓库。
 
@@ -164,7 +172,7 @@ word-atlas/
 
 ## 已知限制
 
-- 当前词表从 `四六级离线学习.html` 的 VOCAB 数据抽取：四级 4293 词、六级 5389 词，共 9682 条（含重复级别）。
+- 当前词表从 `四六级离线学习.html` 的 VOCAB 数据抽取：四级 4293、六级 5389，加上四级真题核心词组 768、拓展词组 768，共 11218 条。
 - 没有用户系统，生成缓存保存在本机。
 - 没有数据库；刷新页面不会丢，但换电脑不会同步。
 - 词源时间轴依赖模型输出，必须人工抽查。
