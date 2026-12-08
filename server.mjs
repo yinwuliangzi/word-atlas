@@ -8,6 +8,7 @@ import {
   userPrompt,
   extractJson,
   validateEntry,
+  normalizeEntry,
 } from "./lib/schema.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -347,7 +348,7 @@ async function generateEntry(wordInfo, scopeInfo) {
       continue;
     }
 
-    const errors = validateEntry(parsed, wordInfo.word, allowedNeighbors);
+    const errors = validateEntry(normalizeEntry(parsed), wordInfo.word, allowedNeighbors);
     if (errors.length === 0) {
       return {
         entry: parsed,
