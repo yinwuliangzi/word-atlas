@@ -145,7 +145,7 @@ word-atlas/
 
 ## 发布到 GitHub
 
-已发布为私有仓库：
+公开仓库：
 
 **https://github.com/yinwuliangzi/word-atlas**
 
@@ -158,7 +158,6 @@ git commit -m "update"
 git push origin main
 ```
 
-如需公开：GitHub → Settings → General → Danger Zone → Change visibility。
 
 `.env` 已被 `.gitignore` 排除，API key 不会进仓库。
 
