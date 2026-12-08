@@ -1,0 +1,172 @@
+# WORD ATLAS / 词源解剖室
+
+输入一个**词表范围内**的英文单词或词组，自动生成“认知语义 × 词源考古”的 12 层解剖。
+
+这是一个独立网站，不再依赖 Notion。
+
+![首页](docs/home.png)
+
+## 现在能做什么
+
+- 选一个范围：四级核心词 / 六级核心词 / 四级真题核心词组 / 四级真题拓展词组
+- 输入范围内的单词或词组，自动补全
+- 自动生成完整词条：定义、图式、邻近词、范畴、词性变迁、形态家族、易混词、搭配矩阵、记忆钩子、词源时间轴
+- 右侧 12 区块折叠索引，可逐块阅读
+- 42 项人工检查表 + AI 自检
+- 导出 Markdown / 复制 JSON
+- 没有 API key 时进入演示模式，直接看 2 条高质量示例
+
+![词条页](docs/entry.png)
+
+## 启动
+
+```powershell
+cd D:\deepseek_work\word-atlas
+node server.mjs
+```
+
+打开 <http://127.0.0.1:8787>。
+
+没有 `.env` 也能启动，但只能生成演示词：
+
+- thrive
+- flourish
+
+## 接入真实模型
+
+复制 `.env.example` 为 `.env`：
+
+```powershell
+Copy-Item .env.example .env
+```
+
+填入任意 OpenAI-compatible API：
+
+```env
+LLM_API_KEY=你的 key
+LLM_BASE_URL=https://api.deepseek.com
+LLM_MODEL=deepseek-chat
+PORT=8787
+```
+
+然后重启：
+
+```powershell
+node server.mjs
+```
+
+支持 DeepSeek、OpenAI、以及兼容 `/chat/completions` 的其他服务。  
+如果服务不支持 `response_format: json_object`，代码会自动去掉该参数重试一次。
+
+## 当前词表与重生成
+
+词表有两部分：
+
+1. `四六级离线学习.html` 的 `VOCAB.c4` / `VOCAB.c6`（筛出名词、动词、形容词、副词）
+2. `D:\BaiduNetdiskDownload\四级真题词组` 里的两本词组 PDF（核心 768 + 拓展 768）
+
+| 范围 | 条目数 |
+|---|---:|
+| 四级核心词 c4 | 4,293 |
+| 六级核心词 c6 | 5,389 |
+| 四级真题核心词组 | 768 |
+| 四级真题拓展词组 | 768 |
+| 合计 | 11,218 |
+
+重新生成：
+
+```powershell
+$env:CET_SOURCE = "C:\Users\xuxiaoyang\Desktop\四六级离线学习.html"
+& "C:\Users\xuxiaoyang\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe" scripts\build-phrases.py
+npm run build:data
+```
+
+如果要换成自己的词表，编辑 `data/words.json`：
+
+```json
+{
+  "scopes": [
+    { "id": "my-scope", "name": "我的词表", "description": "..." }
+  ],
+  "words": [
+    { "word": "thrive", "scope": "my-scope", "pos": ["动词"], "brief": "茁壮成长；兴旺" }
+  ]
+}
+```
+
+生成器会做三件事：
+
+1. 单词是否在列表里；不在就不调用模型。
+2. 是否和所选范围匹配。
+3. 生成完成后校验 JSON 结构、邻近词来源、词源来源。
+
+## 目录
+
+```
+word-atlas/
+├─ server.mjs               # 静态站点 + 生成 API + 范围守卫 + 缓存
+├─ lib/schema.mjs           # JSON 结构、提示词、校验器
+├─ data/
+│  ├─ words.json            # 四级 / 六级词表（从 VOCAB 抽取）
+│  ├─ demo-entries.json     # 无 key 演示数据
+│  └─ cache/                # 生成结果缓存
+├─ scripts/
+│  └─ build-cet-data.mjs    # 从 HTML 的 VOCAB 重新抽取词表
+├─ public/
+│  ├─ index.html
+│  ├─ styles.css
+│  └─ app.js
+├─ .env.example
+└─ package.json
+```
+
+## 生成流程
+
+```
+输入词 → 范围校验 → 模型生成 JSON → 结构校验
+      → 失败重试 1 次 → 通过则缓存并返回
+      → 前端渲染 12 区块
+```
+
+- 提示词要求所有字段必填，空值只用 `无 / 存疑 / 不适用`
+- 邻近词必须来自同一范围
+- 词源至少 1 个可复查来源
+- 42 项检查表不由模型勾选；模型只输出 `review.unverified` 和 `review.warnings`
+- 生成结果缓存在 `data/cache/`，同一个词不会重复扣 token
+
+## 部署
+
+仓库里带了 `Dockerfile`，可以部署到 Render / Railway / Fly.io / 任意支持 Docker 的平台：
+
+- 构建命令：`docker build -t word-atlas .`
+- 运行：`docker run -p 8080:8080 -e LLM_API_KEY=... -e LLM_BASE_URL=https://api.deepseek.com -e LLM_MODEL=deepseek-chat word-atlas`
+- 平台环境变量里设置 `LLM_API_KEY`；**不要把 key 写进仓库**。
+- 服务监听 `HOST=0.0.0.0`、`PORT=8080`（Dockerfile 已设置）。
+
+## 发布到 GitHub
+
+本地仓库准备好后，在 GitHub Desktop：
+
+1. **File → Add local repository**，选择 `D:\deepseek_work\word-atlas`
+2. 右上角 **Publish repository**
+3. 取消勾选 “Keep this code private” 如果要公开；否则保持私有
+4. Publish
+
+`.env` 已被 `.gitignore` 排除，API key 不会进仓库。
+
+## 重要边界
+
+这是 **AI 草稿生成器**，不是自动定稿器。
+
+词源、首见世纪、搭配频率、例句都可能出错。页面的「AI 自检」会列出模型自己没把握的地方；引用前请回查 Wiktionary、Etymonline、OED 或论文。
+
+如果要用于出版或教学，建议保留人工复核流程：先看 AI 自检，再逐项过 42 项检查表。
+
+## 已知限制
+
+- 当前词表从 `四六级离线学习.html` 的 VOCAB 数据抽取：四级 4293 词、六级 5389 词，共 9682 条（含重复级别）。
+- 没有用户系统，生成缓存保存在本机。
+- 没有数据库；刷新页面不会丢，但换电脑不会同步。
+- 词源时间轴依赖模型输出，必须人工抽查。
+- 42 项勾选只保存在浏览器 localStorage。
+

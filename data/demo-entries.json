@@ -1,0 +1,510 @@
+{
+  "thrive": {
+    "word": "thrive",
+    "ipa": "/θraɪv/",
+    "coreMeaning": "在滋养性边界托举下充分展开并繁盛",
+    "pos": ["动词"],
+    "schemas": ["路径", "力动态"],
+    "category": "托举依赖型繁荣状态范畴",
+    "sourceLanguage": "古诺尔斯语",
+    "deepestStratum": "原始日耳曼语",
+    "root": "þríf-",
+    "grammaticalClass": "过程性关系",
+    "confidence": "中",
+    "definition": "thrive ＝ 在滋养性边界托举下，有机体内部秩序充分展开并外显为繁盛态。",
+    "formula": "thrive = 托举源 × 内部潜能 × 边界渗透性 → 充分展开态",
+    "sections": {
+      "schema": {
+        "prediction": "路径 + 力动态",
+        "path": {
+          "start": "依托既有滋养源",
+          "through": "内部秩序在边界内充分展开",
+          "end": "繁盛态外显，被外部可观察"
+        },
+        "force": "由内向外展开，同时被外部托举源支撑",
+        "boundary": "滋养性边界：既是保护膜，也是可渗透的约束",
+        "naturalization": "不适用"
+      },
+      "cognitive": {
+        "class": "过程性关系",
+        "referencePoint": "否；不需要以另一个实体为参照点才能成立",
+        "reasoning": "thrive 描述的是一个持续展开的过程，而不是静态属性；它的成立依赖内部潜能与外部托举的共同作用。"
+      },
+      "neighbors": {
+        "words": ["flourish", "prosper"],
+        "rows": [
+          { "dimension": "核心图式", "values": ["路径 + 力动态", "容器 + 展开", "盈余 + 累积"] },
+          { "dimension": "力的方向", "values": ["由内向外展开", "由中心向四周铺开", "持续净增益"] },
+          { "dimension": "边界角色", "values": ["滋养性边界（保护 + 约束）", "覆盖与展开的边界", "盈余边界"] },
+          { "dimension": "终点状态", "values": ["繁盛态外显", "充分绽放的可见状态", "财富/福祉累积"] },
+          { "dimension": "隐含预设", "values": ["内部潜能 + 外部托举", "有可展开的空间", "盈余可分配"] }
+        ]
+      },
+      "categoryCut": {
+        "base": "托举依赖型繁荣状态范畴",
+        "elements": [
+          { "label": "闭合参照系", "text": "以有机体自身内部秩序为参照" },
+          { "label": "正负偏离", "text": "偏离到“充分展开”为正，停滞或失衡为负" },
+          { "label": "是否系统性", "text": "是：托举源、内部潜能、边界渗透性三项系统性共同决定" }
+        ],
+        "cuts": [
+          { "vs": "盈余范畴", "difference": "thrive 强调展开的充分性，prosper 强调盈余的累积" },
+          { "vs": "匮乏/损耗范畴", "difference": "thrive 预设外部托举为正，而不是内部消耗" }
+        ]
+      },
+      "presuppositions": {
+        "valueJudgment": "“充分展开”被视为正面状态",
+        "boundaryControl": "边界由托举源与有机体之间共同决定，不由单一一方掌握"
+      },
+      "posHistory": {
+        "rows": [
+          { "period": "古诺尔斯语", "form": "þrífask", "pos": "动词", "transitivity": "不及物", "meaning": "兴旺、抓住机会", "note": "反身形式，义为“抓住/抓住机会”" },
+          { "period": "中古英语", "form": "thrive / thriven", "pos": "动词", "transitivity": "不及物", "meaning": "生长、兴旺", "note": "受古英语 þrifan 影响" },
+          { "period": "现代英语", "form": "thrive", "pos": "动词", "transitivity": "不及物", "meaning": "茁壮成长、兴旺", "note": "名词化 thrive 为口语用法" }
+        ],
+        "nominalization": "thrive（名词，口语、不可数；更常见的是派生词 thriving）",
+        "adjectivization": "thriving（现在分词形容词）",
+        "gerund": "thriving（动名词，表示持续兴旺的状态）",
+        "summary": "thrive 始终保持不及物动词核心义，名词化是近现代的口语扩展。"
+      },
+      "morphology": {
+        "inflections": [
+          { "form": "thrives", "function": "第三人称单数", "example": "She thrives in chaos.", "note": "" },
+          { "form": "thrived", "function": "过去式/过去分词", "example": "The plant thrived.", "note": "" },
+          { "form": "thriving", "function": "现在分词/动名词/分词形容词", "example": "a thriving business", "note": "" }
+        ],
+        "derivations1": [
+          { "word": "thriving", "pos": "形容词/动名词", "formation": "thrive + -ing", "meaning": "兴旺的、蓬勃发展的", "note": "" },
+          { "word": "thriver", "pos": "名词", "formation": "thrive + -er", "meaning": "兴旺的人", "note": "较少见" }
+        ],
+        "derivations2": [],
+        "cognates": [
+          { "word": "þrífask", "language": "古诺尔斯语", "relation": "同源", "semantic": "抓住机会、兴旺", "note": "直接来源" },
+          { "word": "thrift", "language": "英语", "relation": "同根", "semantic": "节俭；兴旺", "note": "义项在近古英语分化" },
+          { "word": "thrifty", "language": "英语", "relation": "同根", "semantic": "节俭的", "note": "" }
+        ],
+        "compounds": [
+          { "form": "thrive on", "structure": "短语动词", "meaning": "靠……兴旺", "example": "He thrives on pressure.", "note": "见搭配矩阵" },
+          { "form": "failure to thrive", "structure": "医学固定短语", "meaning": "未能正常发育", "example": "The infant failed to thrive.", "note": "儿科术语" }
+        ],
+        "tree": "graph TD\n  A[古诺尔斯语 þrífask] --> B[中古英语 thrive / thriven]\n  B --> C[现代英语 thrive]\n  B --> D[thrift]\n  D --> E[thrifty]"
+      },
+      "confusables": {
+        "usage": [
+          { "word": "flourish", "contrast": "强调可见的绽放/展开", "register": "正式", "collocation": "flourish in, artistic flourish", "connotation": "正面、审美", "note": "" },
+          { "word": "prosper", "contrast": "强调财富/福祉的累积", "register": "正式、经济", "collocation": "prosper economically", "connotation": "务实、正面", "note": "" }
+        ],
+        "misuse": [
+          { "type": "及物性", "wrong": "The policy thrived the economy.", "right": "The policy helped the economy thrive.", "note": "thrive 不及物" },
+          { "type": "搭配", "wrong": "thrive with pressure", "right": "thrive on pressure", "note": "固定用 on" }
+        ]
+      },
+      "collocations": {
+        "prepositions": [
+          { "structure": "thrive on", "meaning": "靠……兴旺", "example": "Children thrive on routine.", "register": "通用", "frequency": "高", "note": "" },
+          { "structure": "thrive in", "meaning": "在……中兴旺", "example": "The business thrives in competitive markets.", "register": "通用", "frequency": "高", "note": "" }
+        ],
+        "verbs": [
+          { "structure": "continue to thrive", "meaning": "持续兴旺", "example": "The sector continues to thrive.", "register": "通用", "frequency": "中", "note": "" },
+          { "structure": "help sth thrive", "meaning": "促进兴旺", "example": "Good policy helps SMEs thrive.", "register": "正式", "frequency": "中", "note": "" }
+        ],
+        "nouns": [
+          { "structure": "a thriving economy", "meaning": "繁荣的经济", "example": "a thriving economy", "register": "经济", "frequency": "高", "note": "分词形容词" },
+          { "structure": "a thriving business", "meaning": "兴旺的生意", "example": "a thriving business", "register": "通用", "frequency": "高", "note": "分词形容词" }
+        ],
+        "adjectives": [
+          { "structure": "still thriving", "meaning": "依然兴旺", "example": "still thriving after 20 years", "register": "通用", "frequency": "中", "note": "" },
+          { "structure": "thrive despite", "meaning": "尽管……仍兴旺", "example": "It thrived despite the recession.", "register": "通用", "frequency": "中", "note": "" }
+        ],
+        "negation": [
+          { "structure": "does not thrive", "meaning": "不兴旺", "example": "Cacti do not thrive in wet soil.", "register": "通用", "frequency": "中", "note": "" },
+          { "structure": "is thriving", "meaning": "正在兴旺", "example": "The business is thriving.", "register": "通用", "frequency": "高", "note": "进行体常用" }
+        ],
+        "phrases": [
+          { "structure": "fail to thrive", "meaning": "未能正常发育", "example": "The infant failed to thrive.", "register": "医学", "frequency": "高", "note": "儿科术语" },
+          { "structure": "thrive and flourish", "meaning": "兴旺发达", "example": "The community thrived and flourished.", "register": "文学", "frequency": "低", "note": "修辞并列" }
+        ],
+        "register": [
+          { "register": "通用", "context": "生活、商业", "example": "She thrives in a competitive environment.", "note": "" },
+          { "register": "医学", "context": "儿科、康复", "example": "failure to thrive", "note": "固定术语" },
+          { "register": "经济/生态", "context": "报告、政策", "example": "thriving local economy", "note": "" }
+        ]
+      },
+      "memoryHooks": [
+        { "type": "词源", "hook": "þrífask = 抓住机会", "note": "抓住机会的人才能兴旺" },
+        { "type": "形象", "hook": "幼苗在土里顶开一层薄壳", "note": "内部潜能 + 边界渗透性" },
+        { "type": "搭配", "hook": "thrive on stress", "note": "on 表示“靠”" },
+        { "type": "拼写", "hook": "thrive 与 thrift 同根", "note": "记得 thr- 家族" }
+      ],
+      "etymology": {
+        "firstAttestation": "中古英语材料约 13 世纪",
+        "modernMeaning": "在良好条件下充分成长、兴旺",
+        "synchronic": "共时层：不可再拆分的简单词根",
+        "diachronic": "历时层：古诺尔斯语 þrífask（抓住、抓住机会）→ 中古英语 thrive",
+        "directSource": "古诺尔斯语 þrífask",
+        "deeperRoot": "原始日耳曼语 *þrīfaną 类“抓取”义项（存疑，需复核具体重构）",
+        "borrowing": "北欧维京时期斯堪的纳维亚语借入，与古英语 þrifan 竞争后融合",
+        "timeline": [
+          { "period": "13 世纪", "form": "thrive / thriven", "change": "中古英语出现，义为“兴旺、昌盛”" },
+          { "period": "14–15 世纪", "form": "thrive", "change": "与古英语 þrifan 的“抓住”义竞争，兴含义胜出" },
+          { "period": "16 世纪", "form": "thrift", "change": "从“兴旺”分化为“节俭”" },
+          { "period": "19–20 世纪", "form": "failure to thrive", "change": "延伸出医学义" }
+        ],
+        "familyNarrative": "thrift、thrifty 与 thrive 共享 þríf- 词根；thrift 的“节俭”义是从“兴旺/得利”引申而来。",
+        "writingNotes": "写作中 thrive 比 flourish 更强调“条件托举”，比 prosper 更少经济色彩；经济语境选 prosper，审美/可见展开选 flourish。误用见区块 8。",
+        "uncertainties": "原始日耳曼语具体重构形式待复核。",
+        "sources": [
+          { "title": "Etymonline — thrive", "url": "https://www.etymonline.com/word/thrive" },
+          { "title": "Wiktionary — thrive", "url": "https://en.wiktionary.org/wiki/thrive" }
+        ]
+      }
+    },
+    "review": {
+      "unverified": [
+        "原始日耳曼语具体重构形式",
+        "古英语 þrifan 与古诺尔斯语 þrífask 的融合细节"
+      ],
+      "warnings": [
+        "词源部分含推断，引用前请复核 OED 或专门词源词典。"
+      ]
+    }
+  },
+  "flourish": {
+    "word": "flourish",
+    "ipa": "/ˈflɜːrɪʃ/",
+    "coreMeaning": "在空间中充分展开、显出繁盛形态",
+    "pos": ["动词", "名词"],
+    "schemas": ["容器", "路径"],
+    "category": "盈余范畴",
+    "sourceLanguage": "古法语",
+    "deepestStratum": "拉丁语",
+    "root": "flōr-",
+    "grammaticalClass": "过程性关系",
+    "confidence": "中",
+    "definition": "flourish ＝ 从中心向四周充分铺开，使内部潜能外显为可见的繁盛形态。",
+    "formula": "flourish = 可展开空间 × 生长势能 × 可见性 → 绽放态",
+    "sections": {
+      "schema": {
+        "prediction": "容器 + 路径",
+        "path": {
+          "start": "中心/根部蓄势",
+          "through": "向四周展开、铺满空间",
+          "end": "可见的繁盛形态"
+        },
+        "force": "由中心向外的展开力",
+        "boundary": "可覆盖、可展开的空间边界",
+        "naturalization": "不适用"
+      },
+      "cognitive": {
+        "class": "过程性关系",
+        "referencePoint": "否；以自身展开的可见形态为终点",
+        "reasoning": "flourish 的语义重心在“展开后的可见繁盛”，因此容器图式与路径图式同时在场。"
+      },
+      "neighbors": {
+        "words": ["thrive", "prosper"],
+        "rows": [
+          { "dimension": "核心图式", "values": ["容器 + 路径", "路径 + 力动态", "盈余 + 累积"] },
+          { "dimension": "力的方向", "values": ["由中心向四周铺开", "由内向外展开", "持续净增益"] },
+          { "dimension": "边界角色", "values": ["覆盖与展开的边界", "滋养性边界（保护 + 约束）", "盈余边界"] },
+          { "dimension": "终点状态", "values": ["充分绽放的可见状态", "繁盛态外显", "财富/福祉累积"] },
+          { "dimension": "隐含预设", "values": ["有可展开的空间", "内部潜能 + 外部托举", "盈余可分配"] }
+        ]
+      },
+      "categoryCut": {
+        "base": "盈余范畴",
+        "elements": [
+          { "label": "闭合参照系", "text": "以可见形态的充分程度为参照" },
+          { "label": "正负偏离", "text": "展开充分为正，萎缩/不可见为负" },
+          { "label": "是否系统性", "text": "是：空间、势能、可见性三项共同构成" }
+        ],
+        "cuts": [
+          { "vs": "托举依赖型繁荣状态范畴", "difference": "flourish 更强调可见展开，thrive 更强调条件托举" },
+          { "vs": "路径/过程范畴", "difference": "flourish 的终点是形态可见，而不只是过程完成" }
+        ]
+      },
+      "presuppositions": {
+        "valueJudgment": "“充分展开”被视为正面、审美性的状态",
+        "boundaryControl": "边界由可展开空间决定，强调外显而非约束"
+      },
+      "posHistory": {
+        "rows": [
+          { "period": "古法语", "form": "florir", "pos": "动词", "transitivity": "不及物", "meaning": "开花、繁荣", "note": "来自拉丁语 florēre" },
+          { "period": "中古英语", "form": "flourish / florishen", "pos": "动词", "transitivity": "不及物/及物", "meaning": "开花、兴盛；装饰", "note": "新增“挥动、装饰”义" },
+          { "period": "现代英语", "form": "flourish", "pos": "动词/名词", "transitivity": "不及物为主", "meaning": "繁荣；夸张动作/装饰", "note": "名词义保留" }
+        ],
+        "nominalization": "flourish（名词：夸张动作、装饰性笔触、繁荣）",
+        "adjectivization": "flourishing（现在分词形容词）",
+        "gerund": "flourishing（动名词/分词）",
+        "summary": "flourish 从“开花”扩展到“繁荣、装饰性动作”，名词化保留了“夸张展示”的义项。"
+      },
+      "morphology": {
+        "inflections": [
+          { "form": "flourishes", "function": "第三人称单数", "example": "The business flourishes.", "note": "" },
+          { "form": "flourished", "function": "过去式/过去分词", "example": "The arts flourished.", "note": "" },
+          { "form": "flourishing", "function": "现在分词/形容词", "example": "a flourishing market", "note": "" }
+        ],
+        "derivations1": [
+          { "word": "flourishing", "pos": "形容词/动名词", "formation": "flourish + -ing", "meaning": "繁荣的、蓬勃的", "note": "" },
+          { "word": "flourisher", "pos": "名词", "formation": "flourish + -er", "meaning": "繁荣者；挥动者", "note": "较少见" }
+        ],
+        "derivations2": [],
+        "cognates": [
+          { "word": "florēre", "language": "拉丁语", "relation": "同源", "semantic": "开花、繁荣", "note": "更深来源" },
+          { "word": "flower", "language": "英语", "relation": "同根", "semantic": "花", "note": "同出拉丁语 flōs/flōr-" },
+          { "word": "floral", "language": "英语", "relation": "同根", "semantic": "花的", "note": "" }
+        ],
+        "compounds": [
+          { "form": "flourish of trumpets", "structure": "名词短语", "meaning": "号角齐鸣", "example": "a flourish of trumpets", "note": "仪式性" },
+          { "form": "with a flourish", "structure": "介词短语", "meaning": "以夸张/漂亮的动作", "example": "He signed with a flourish.", "note": "" }
+        ],
+        "tree": "graph TD\n  A[拉丁语 flōs / flōr-] --> B[拉丁语 florēre]\n  B --> C[古法语 florir]\n  C --> D[英语 flourish]\n  A --> E[英语 flower]\n  A --> F[英语 floral]"
+      },
+      "confusables": {
+        "usage": [
+          { "word": "thrive", "contrast": "强调条件托举下的充分生长", "register": "通用", "collocation": "thrive on/in", "connotation": "生命感、条件性", "note": "" },
+          { "word": "prosper", "contrast": "强调财富/福祉的持续累积", "register": "正式、经济", "collocation": "prosper economically", "connotation": "经济色彩", "note": "" }
+        ],
+        "misuse": [
+          { "type": "语义", "wrong": "The company flourished a new product.", "right": "The company launched a new product.", "note": "flourish 通常不表示“推出”" },
+          { "type": "搭配", "wrong": "flourish with pressure", "right": "flourish under pressure", "note": "更自然的是 under" }
+        ]
+      },
+      "collocations": {
+        "prepositions": [
+          { "structure": "flourish in", "meaning": "在……中繁荣", "example": "The arts flourish in open societies.", "register": "正式", "frequency": "高", "note": "" },
+          { "structure": "flourish under", "meaning": "在……下繁荣", "example": "Businesses flourish under stable rules.", "register": "正式", "frequency": "中", "note": "" }
+        ],
+        "verbs": [
+          { "structure": "begin to flourish", "meaning": "开始繁荣", "example": "Trade began to flourish.", "register": "正式", "frequency": "中", "note": "" },
+          { "structure": "continue to flourish", "meaning": "持续繁荣", "example": "The tradition continues to flourish.", "register": "正式", "frequency": "中", "note": "" }
+        ],
+        "nouns": [
+          { "structure": "a flourishing economy", "meaning": "繁荣的经济", "example": "a flourishing economy", "register": "经济", "frequency": "高", "note": "" },
+          { "structure": "a flourish of", "meaning": "一阵/一番……", "example": "a flourish of activity", "register": "文学", "frequency": "低", "note": "" }
+        ],
+        "adjectives": [
+          { "structure": "still flourishing", "meaning": "依然繁荣", "example": "The industry is still flourishing.", "register": "正式", "frequency": "中", "note": "" },
+          { "structure": "once flourishing", "meaning": "曾经繁荣", "example": "a once flourishing port", "register": "文学/历史", "frequency": "中", "note": "" }
+        ],
+        "negation": [
+          { "structure": "does not flourish", "meaning": "不繁荣", "example": "Creativity does not flourish under fear.", "register": "正式", "frequency": "中", "note": "" },
+          { "structure": "is flourishing", "meaning": "正在繁荣", "example": "The local scene is flourishing.", "register": "通用", "frequency": "高", "note": "" }
+        ],
+        "phrases": [
+          { "structure": "with a flourish", "meaning": "以夸张/漂亮的动作", "example": "She opened the letter with a flourish.", "register": "文学/通用", "frequency": "中", "note": "" },
+          { "structure": "a flourish of trumpets", "meaning": "号角齐鸣", "example": "The ceremony began with a flourish of trumpets.", "register": "仪式", "frequency": "低", "note": "" }
+        ],
+        "register": [
+          { "register": "正式", "context": "经济、艺术、政策", "example": "The sector flourished after reform.", "note": "" },
+          { "register": "文学", "context": "描写动作、场景", "example": "He bowed with a flourish.", "note": "" },
+          { "register": "通用", "context": "日常评价", "example": "The garden is flourishing.", "note": "" }
+        ]
+      },
+      "memoryHooks": [
+        { "type": "词源", "hook": "flōr- = 花", "note": "开花 → 繁荣" },
+        { "type": "形象", "hook": "一朵花从中心向四周铺开", "note": "容器 + 展开" },
+        { "type": "搭配", "hook": "with a flourish", "note": "带着一个漂亮的动作" },
+        { "type": "同源", "hook": "flower / floral / flourish", "note": "同一 flōr- 家族" }
+      ],
+      "etymology": {
+        "firstAttestation": "中古英语约 13–14 世纪",
+        "modernMeaning": "繁荣；以夸张动作展示",
+        "synchronic": "共时层：flourish 为不可再拆分的词根",
+        "diachronic": "历时层：拉丁语 flōs/flōr-（花）→ florēre（开花）→ 古法语 florir → 英语 flourish",
+        "directSource": "古法语 florir",
+        "deeperRoot": "拉丁语 flōrēre（开花、繁荣）",
+        "borrowing": "诺曼/中央法语借入；与本土词 flower 同源",
+        "timeline": [
+          { "period": "古典拉丁语", "form": "flōrēre", "change": "开花、繁荣" },
+          { "period": "古法语", "form": "florir", "change": "开花、兴盛" },
+          { "period": "中古英语", "form": "flourish", "change": "进入英语，获“繁荣、装饰”义" },
+          { "period": "现代英语", "form": "flourish", "change": "名词化保留“夸张动作/装饰”义" }
+        ],
+        "familyNarrative": "flower、floral、flourish 共享拉丁语 flōr-；flourish 的“繁荣”义是“开花”隐喻的延伸",
+        "writingNotes": "flourish 比 thrive 更视觉化、更强调可见形态；经济语境常用 prosper，条件托举语境常用 thrive。",
+        "uncertainties": "“装饰性动作”义的具体演变路径待复核。",
+        "sources": [
+          { "title": "Etymonline — flourish", "url": "https://www.etymonline.com/word/flourish" },
+          { "title": "Wiktionary — flourish", "url": "https://en.wiktionary.org/wiki/flourish" }
+        ]
+      }
+    },
+    "review": {
+      "unverified": [
+        "“装饰性动作”义的具体演变路径",
+        "中古英语早期拼写变体的分布"
+      ],
+      "warnings": [
+        "flourish 的“繁荣”与“夸张动作”两个义项需要分开处理。"
+      ]
+    }
+  },
+  "prosper": {
+    "word": "prosper",
+    "ipa": "/ˈprɒspər/",
+    "coreMeaning": "持续获得盈余、财富或福祉",
+    "pos": ["动词"],
+    "schemas": ["路径", "力动态"],
+    "category": "盈余范畴",
+    "sourceLanguage": "拉丁语",
+    "deepestStratum": "拉丁语",
+    "root": "prosper-",
+    "grammaticalClass": "过程性关系",
+    "confidence": "中",
+    "definition": "prosper ＝ 在有利条件下持续取得净增益，使财富、事业或福祉不断累积。",
+    "formula": "prosper = 有利条件 × 持续行动 × 净增益 → 累积性成功",
+    "sections": {
+      "schema": {
+        "prediction": "路径 + 力动态",
+        "path": {
+          "start": "有利条件/起点",
+          "through": "持续行动与资源累积",
+          "end": "财富、事业或福祉的净增益"
+        },
+        "force": "沿着有利方向持续累积",
+        "boundary": "盈余边界：可分配、可扩张",
+        "naturalization": "不适用"
+      },
+      "cognitive": {
+        "class": "过程性关系",
+        "referencePoint": "否；以自身的累积结果为终点",
+        "reasoning": "prosper 的核心不是瞬间成功，而是持续获得净增益的过程。"
+      },
+      "neighbors": {
+        "words": ["thrive", "flourish"],
+        "rows": [
+          { "dimension": "核心图式", "values": ["盈余 + 累积", "路径 + 力动态", "容器 + 展开"] },
+          { "dimension": "力的方向", "values": ["持续净增益", "由内向外展开", "由中心向四周铺开"] },
+          { "dimension": "边界角色", "values": ["盈余边界", "滋养性边界（保护 + 约束）", "覆盖与展开的边界"] },
+          { "dimension": "终点状态", "values": ["财富/福祉累积", "繁盛态外显", "充分绽放的可见状态"] },
+          { "dimension": "隐含预设", "values": ["盈余可分配", "内部潜能 + 外部托举", "有可展开的空间"] }
+        ]
+      },
+      "categoryCut": {
+        "base": "盈余范畴",
+        "elements": [
+          { "label": "闭合参照系", "text": "以净增益/累积结果为参照" },
+          { "label": "正负偏离", "text": "净增益为正，亏损为负" },
+          { "label": "是否系统性", "text": "是：有利条件、持续行动、净增益三项共同构成" }
+        ],
+        "cuts": [
+          { "vs": "托举依赖型繁荣状态范畴", "difference": "prosper 更强调经济/福祉累积，thrive 更强调条件托举" },
+          { "vs": "路径/过程范畴", "difference": "prosper 的终点是净增益，而不只是过程完成" }
+        ]
+      },
+      "presuppositions": {
+        "valueJudgment": "净增益被视为正面结果",
+        "boundaryControl": "边界是可扩张的盈余边界，强调可分配性"
+      },
+      "posHistory": {
+        "rows": [
+          { "period": "古典拉丁语", "form": "prosperare", "pos": "动词", "transitivity": "及物/不及物", "meaning": "使成功；繁荣", "note": "来自 prosperus" },
+          { "period": "古法语", "form": "prosperer", "pos": "动词", "transitivity": "不及物", "meaning": "繁荣、成功", "note": "进入英语的中介" },
+          { "period": "现代英语", "form": "prosper", "pos": "动词", "transitivity": "不及物", "meaning": "繁荣、成功", "note": "经济色彩较强" }
+        ],
+        "nominalization": "prosperity（名词：繁荣）",
+        "adjectivization": "prosperous（形容词：繁荣的）",
+        "gerund": "prospering（动名词/分词）",
+        "summary": "prosper 的核心义稳定为“持续成功/繁荣”，名词 prosperity 与形容词 prosperous 更常用。"
+      },
+      "morphology": {
+        "inflections": [
+          { "form": "prospers", "function": "第三人称单数", "example": "The region prospers.", "note": "" },
+          { "form": "prospered", "function": "过去式/过去分词", "example": "The business prospered.", "note": "" },
+          { "form": "prospering", "function": "现在分词/形容词", "example": "a prospering economy", "note": "" }
+        ],
+        "derivations1": [
+          { "word": "prosperity", "pos": "名词", "formation": "prosper + -ity", "meaning": "繁荣", "note": "" },
+          { "word": "prosperous", "pos": "形容词", "formation": "prosper + -ous", "meaning": "繁荣的", "note": "" }
+        ],
+        "derivations2": [
+          { "word": "prosperously", "pos": "副词", "formation": "prosperous + -ly", "meaning": "繁荣地", "note": "" }
+        ],
+        "cognates": [
+          { "word": "prosperus", "language": "拉丁语", "relation": "同源", "semantic": "有利的、成功的", "note": "直接词源" },
+          { "word": "prosperity", "language": "英语", "relation": "同根", "semantic": "繁荣", "note": "" }
+        ],
+        "compounds": [
+          { "form": "prosper economically", "structure": "动词 + 副词", "meaning": "经济上繁荣", "example": "The country prospered economically.", "note": "" }
+        ],
+        "tree": "graph TD\n  A[拉丁语 prosperus] --> B[拉丁语 prosperare]\n  B --> C[古法语 prosperer]\n  C --> D[英语 prosper]\n  D --> E[prosperity]\n  D --> F[prosperous]"
+      },
+      "confusables": {
+        "usage": [
+          { "word": "thrive", "contrast": "强调条件托举下的充分生长", "register": "通用", "collocation": "thrive on/in", "connotation": "生命感、条件性", "note": "" },
+          { "word": "flourish", "contrast": "强调可见的绽放/展开", "register": "正式", "collocation": "flourish in", "connotation": "审美、可见性", "note": "" }
+        ],
+        "misuse": [
+          { "type": "语义", "wrong": "The company prospered a new market.", "right": "The company prospered in a new market.", "note": "prosper 通常不及物" },
+          { "type": "搭配", "wrong": "prosper with pressure", "right": "prosper under favorable conditions", "note": "强调有利条件" }
+        ]
+      },
+      "collocations": {
+        "prepositions": [
+          { "structure": "prosper in", "meaning": "在……中繁荣", "example": "Small firms prosper in flexible markets.", "register": "正式/经济", "frequency": "中", "note": "" },
+          { "structure": "prosper under", "meaning": "在……下繁荣", "example": "The sector prospered under stable policy.", "register": "正式", "frequency": "中", "note": "" }
+        ],
+        "verbs": [
+          { "structure": "continue to prosper", "meaning": "持续繁荣", "example": "The town continued to prosper.", "register": "正式", "frequency": "中", "note": "" },
+          { "structure": "begin to prosper", "meaning": "开始繁荣", "example": "Trade began to prosper.", "register": "正式", "frequency": "中", "note": "" }
+        ],
+        "nouns": [
+          { "structure": "prosperity", "meaning": "繁荣", "example": "a period of prosperity", "register": "正式/经济", "frequency": "高", "note": "名词化" },
+          { "structure": "prosperous economy", "meaning": "繁荣的经济", "example": "a prosperous economy", "register": "经济", "frequency": "高", "note": "形容词化" }
+        ],
+        "adjectives": [
+          { "structure": "increasingly prosperous", "meaning": "日益繁荣", "example": "an increasingly prosperous region", "register": "正式", "frequency": "中", "note": "" },
+          { "structure": "economically prosperous", "meaning": "经济繁荣的", "example": "an economically prosperous city", "register": "经济", "frequency": "中", "note": "" }
+        ],
+        "negation": [
+          { "structure": "does not prosper", "meaning": "不繁荣", "example": "The sector does not prosper without trust.", "register": "正式", "frequency": "中", "note": "" },
+          { "structure": "is prospering", "meaning": "正在繁荣", "example": "The local economy is prospering.", "register": "正式", "frequency": "中", "note": "" }
+        ],
+        "phrases": [
+          { "structure": "prosper and grow", "meaning": "繁荣增长", "example": "The business prospered and grew.", "register": "通用", "frequency": "低", "note": "" }
+        ],
+        "register": [
+          { "register": "正式/经济", "context": "经济报告、政策", "example": "The region prospered.", "note": "" },
+          { "register": "通用", "context": "事业、生活", "example": "She prospered in her career.", "note": "" }
+        ]
+      },
+      "memoryHooks": [
+        { "type": "词源", "hook": "prosperus = 有利的", "note": "有利条件带来净增益" },
+        { "type": "同源", "hook": "prosper → prosperity → prosperous", "note": "名词/形容词家族" },
+        { "type": "搭配", "hook": "prosper in / under", "note": "强调环境条件" },
+        { "type": "对比", "hook": "thrive 靠托举，prosper 靠累积", "note": "经济色彩更强" }
+      ],
+      "etymology": {
+        "firstAttestation": "中古英语约 14 世纪",
+        "modernMeaning": "繁荣、成功，尤指经济或事业",
+        "synchronic": "共时层：prosper 为不可再拆分的词根",
+        "diachronic": "历时层：拉丁语 prosperus（有利的）→ prosperare（使成功）→ 古法语 prosperer → 英语 prosper",
+        "directSource": "拉丁语（经古法语）",
+        "deeperRoot": "拉丁语 prosperus（有利的、成功的）",
+        "borrowing": "经古法语进入英语；具体借入路径需复核",
+        "timeline": [
+          { "period": "古典拉丁语", "form": "prosperus / prosperare", "change": "有利的；使成功" },
+          { "period": "古法语", "form": "prosperer", "change": "繁荣、成功" },
+          { "period": "中古英语", "form": "prosper", "change": "进入英语，带经济/事业色彩" },
+          { "period": "现代英语", "form": "prosperity / prosperous", "change": "名词/形容词化，使用频率更高" }
+        ],
+        "familyNarrative": "prosperity、prosperous 与 prosper 同根；经济语境更常用名词和形容词形式。",
+        "writingNotes": "prosper 比 thrive 更经济化、更强调净增益；比 flourish 更少审美色彩。",
+        "uncertainties": "经古法语借入的具体时间与路径需复核。",
+        "sources": [
+          { "title": "Etymonline — prosper", "url": "https://www.etymonline.com/word/prosper" },
+          { "title": "Wiktionary — prosper", "url": "https://en.wiktionary.org/wiki/prosper" }
+        ]
+      }
+    },
+    "review": {
+      "unverified": [
+        "经古法语借入的具体时间与路径",
+        "prosper 与 prosperity 的使用频率差异"
+      ],
+      "warnings": [
+        "prosper 的经济色彩较强，写作中不要与 thrive 混用。"
+      ]
+    }
+  }
+}

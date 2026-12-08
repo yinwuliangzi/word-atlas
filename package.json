@@ -1,0 +1,12 @@
+{
+  "name": "word-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "输入词表内的一个单词，自动生成认知语义 × 词源考古的 12 层解剖。",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "build:data": "node scripts/build-cet-data.mjs"
+  }
+}

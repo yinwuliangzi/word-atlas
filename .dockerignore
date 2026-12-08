@@ -1,0 +1,5 @@
+.env
+data/cache/
+edge-*/
+docs/
+*.log

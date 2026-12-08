@@ -1,0 +1,1037 @@
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+const state = {
+  scopes: [],
+  featured: [],
+  demoMode: true,
+  demoWords: [],
+  model: "demo",
+  total: 0,
+  scope: "c4",
+  entry: null,
+  loading: false,
+  loadingTimer: null,
+  observer: null,
+  suggestions: [],
+  suggestionIndex: -1,
+  searchTimer: null,
+};
+
+const SECTION_DEFS = [
+  { key: "schema", num: "01", title: "意象图式解剖", sub: "IMAGE SCHEMA", tag: "BLOCK 01" },
+  { key: "cognitive", num: "02", title: "认知语法定位", sub: "COGNITIVE GRAMMAR", tag: "BLOCK 02" },
+  { key: "neighbors", num: "03", title: "邻近词认知对比", sub: "NEIGHBOR CONTRAST", tag: "BLOCK 03" },
+  { key: "categoryCut", num: "04", title: "范畴切割", sub: "CATEGORY CUT", tag: "BLOCK 04" },
+  { key: "presuppositions", num: "05", title: "隐藏预设", sub: "HIDDEN PRESUPPOSITIONS", tag: "BLOCK 05" },
+  { key: "posHistory", num: "06", title: "词性变迁", sub: "WORD-CLASS HISTORY", tag: "BLOCK 06" },
+  { key: "morphology", num: "07", title: "形态派生与族谱树", sub: "MORPHOLOGY & TREE", tag: "BLOCK 07" },
+  { key: "confusables", num: "08", title: "易混词与误用", sub: "CONFUSABLES & MISUSE", tag: "BLOCK 08" },
+  { key: "collocations", num: "09", title: "搭配矩阵", sub: "COLLOCATION MATRIX", tag: "BLOCK 09" },
+  { key: "memoryHooks", num: "10", title: "记忆钩子", sub: "MEMORY HOOKS", tag: "BLOCK 10" },
+  { key: "etymology", num: "11", title: "词源考古", sub: "ETYMOLOGY", tag: "BLOCK 11" },
+  { key: "checklist", num: "12", title: "遗漏检查表", sub: "REVIEW CHECKLIST", tag: "BLOCK 12" },
+];
+
+const COLLOC_TABS = [
+  { key: "prepositions", label: "介词" },
+  { key: "verbs", label: "动词" },
+  { key: "nouns", label: "名词" },
+  { key: "adjectives", label: "形容词 / 副词" },
+  { key: "negation", label: "否定 / 疑问 / 被动 / 进行" },
+  { key: "phrases", label: "固定短语" },
+  { key: "register", label: "语域标签" },
+];
+
+const CHECKLIST_GROUPS = [
+  {
+    title: "A. 属性与元信息（4）",
+    items: [
+      "标题为单词原形，大小写统一；中文核心义一句话、≤30 字、可独立成立。",
+      "词性、核心图式（1–2 个，不含“复合”）、底层范畴、认知语法级类已选，且与正文一致。",
+      "直接来源语言、最深可考地层、词根已填；词根格式统一（小写 + 连字符，重构加 *）。",
+      "状态、复核状态、生成方式、证据等级已填；邻近/易混词已连或确认无。",
+    ],
+  },
+  {
+    title: "B. 区块 0–2｜卡片正面与认知定位（5）",
+    items: [
+      "区块 0 一句话定义已写，不是词典释义的复制。",
+      "区块 0 一行公式已写，符号与正文一致。",
+      "区块 1 核心图式预判 + 三阶段路径（起点/穿越点/终点）完整。",
+      "区块 1 力的方向 + 边界角色 + 归化已写；空值用 无/存疑/不适用。",
+      "区块 2 级类 + 是否参照点依赖 + 判定理由已写；参照点要写“与谁对比锚定”。",
+    ],
+  },
+  {
+    title: "C. 区块 3–5｜对比、范畴、预设（5）",
+    items: [
+      "区块 3 邻近词对比表有 2–3 个词，5 个维度行完整。",
+      "区块 4 底层范畴 + 三要素（闭合参照系/正负偏离/是否系统性）已写。",
+      "区块 4 与邻近范畴切割至少 2 条“vs X：差异”。",
+      "区块 5 价值判断已写。",
+      "区块 5 边界管控权已写。",
+    ],
+  },
+  {
+    title: "D. 区块 6–7｜词形与家族（8）",
+    items: [
+      "区块 6 词性变迁表 6 列完整；不适用处写“不适用”。",
+      "区块 6 名词化/形容词化/动名词化三项结论 + 总表一句话已写。",
+      "区块 7 屈折形式表已写；无/不适用已标注。",
+      "区块 7 一级派生表已写。",
+      "区块 7 二级派生表已写。",
+      "区块 7 同源/同根词表已写，关系类型（同源/同根）标注清楚。",
+      "区块 7 复合/短语表已写。",
+      "区块 7 族谱树已画，且与表一致；区块 11 没有重画。",
+    ],
+  },
+  {
+    title: "E. 区块 8–10｜用法、搭配、记忆（11）",
+    items: [
+      "区块 8 易混词用法表完整（词/语义对比/语域/搭配/情感色彩）。",
+      "区块 8 常见误用表完整（类型/误用/正确/说明）；区块 9、11 没有重复。",
+      "区块 9 介词搭配表已写。",
+      "区块 9 动词搭配表已写。",
+      "区块 9 名词搭配表已写。",
+      "区块 9 形容词/副词搭配表已写。",
+      "区块 9 否定/疑问/被动/进行体表已写。",
+      "区块 9 固定短语表已写。",
+      "区块 9 语域标签表已写，字段为 语域/典型语境/例句/备注。",
+      "区块 9 前 6 表都有“语域/频率”列；频率口径全表统一。",
+      "区块 10 记忆钩子至少 3 类，且不重复 3/8/9 的表；区块 11 没有记忆钩子。",
+    ],
+  },
+  {
+    title: "F. 区块 11｜词源考古叙事（6）",
+    items: [
+      "区块 11 单词/发音/首见世纪 + 现代核心义已写。",
+      "区块 11 共时构词 + 历时构词拆解已写。",
+      "区块 11 直接来源 + 更深词根 + 借词背景已写。",
+      "区块 11 时间轴至少 4 个节点（世纪/形式/义项变化）。",
+      "区块 11 同根词家族只写叙事；写作应用只写选词/表达效果（误用→8，搭配→9）。",
+      "区块 11 存疑与待考已写（无则“无”）；参考来源可复查（至少 1 个，写具体条目 + 访问日期）。",
+    ],
+  },
+  {
+    title: "G. 全局一致性与收尾（3）",
+    items: [
+      "双向关系正常：A 指向 B 后，B 能显示 A；没有另建反向区块 13。",
+      "全文无空白单元格；空值只用 无/存疑/不适用；所有表格字段名与模板一致。",
+      "去重与属性一致：易混词只在 3（认知）+ 8（用法）；误用只在 8；同源/同根列表、族谱树只在 7；记忆钩子只在 10；搭配只在 9；区块 11 只叙事；图式无“复合”。",
+    ],
+  },
+];
+
+function esc(value) {
+  return String(value ?? "无").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[ch]));
+}
+
+function clean(value) {
+  if (value === null || value === undefined) return "无";
+  const s = String(value).trim();
+  return s || "无";
+}
+
+function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+async function fetchJson(url, options) {
+  const res = await fetch(url, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data?.error?.message || `请求失败 (${res.status})`);
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+function setScope(scopeId) {
+  if (!state.scopes.some((s) => s.id === scopeId)) return;
+  state.scope = scopeId;
+  $("#scopeSelect").value = scopeId;
+  state.featured = state.scopes.find((s) => s.id === scopeId)?.featured || [];
+  hideSuggestions();
+  renderQuickWords();
+}
+
+function renderScopes() {
+  $("#scopeSelect").innerHTML = state.scopes
+    .map((s) => `<option value="${esc(s.id)}" title="${esc(s.name)} · ${s.count ?? ""} 词">${esc(s.name)}</option>`)
+    .join("");
+}
+
+function renderQuickWords() {
+  const words = state.demoMode ? state.demoWords : state.featured;
+  $("#quickWords").innerHTML = words
+    .map((w) => `<button type="button" class="chip-btn" data-word="${esc(w.word)}" data-scope="${esc(w.scope)}">${esc(w.word)}${state.demoMode ? '<span class="mini">示例</span>' : ""}</button>`)
+    .join("");
+}
+
+function hideSuggestions() {
+  state.suggestions = [];
+  state.suggestionIndex = -1;
+  const el = $("#suggestions");
+  if (!el) return;
+  el.classList.add("hidden");
+  el.innerHTML = "";
+  $("#wordInput")?.setAttribute("aria-expanded", "false");
+}
+
+function renderSuggestions(items) {
+  state.suggestions = items;
+  state.suggestionIndex = -1;
+  const el = $("#suggestions");
+  if (!el) return;
+  if (!items.length) {
+    el.innerHTML = `<div class="suggestion-empty">当前词表里没有匹配的词</div>`;
+    el.classList.remove("hidden");
+    return;
+  }
+  el.innerHTML = items.map((item, i) => `
+    <button type="button" class="suggestion" role="option" data-word="${esc(item.word)}" data-scope="${esc(item.scope)}" data-index="${i}">
+      <strong>${esc(item.word)}</strong>
+      <span>${esc(item.brief)}</span>
+      <small>${esc((item.pos || []).join(" / "))}</small>
+    </button>`).join("");
+  el.classList.remove("hidden");
+  $("#wordInput").setAttribute("aria-expanded", "true");
+}
+
+async function searchWords(q) {
+  const query = String(q || "").trim();
+  if (!query) {
+    hideSuggestions();
+    return;
+  }
+  try {
+    const data = await fetchJson(`/api/search?q=${encodeURIComponent(query)}&scope=${encodeURIComponent(state.scope)}&limit=8`);
+    if ($("#wordInput").value.trim() !== query) return;
+    renderSuggestions(data.results || []);
+  } catch {
+    hideSuggestions();
+  }
+}
+
+function scheduleSearch() {
+  clearTimeout(state.searchTimer);
+  const q = $("#wordInput").value.trim();
+  if (!q) {
+    hideSuggestions();
+    return;
+  }
+  state.searchTimer = setTimeout(() => searchWords(q), 180);
+}
+
+function renderHistory() {
+  const history = loadHistory();
+  const row = $("#historyRow");
+  if (!history.length) {
+    row.classList.add("hidden");
+    return;
+  }
+  row.classList.remove("hidden");
+  $("#historyWords").innerHTML = history
+    .map((h) => `<button type="button" class="chip-btn" data-word="${esc(h.word)}" data-scope="${esc(h.scope)}">${esc(h.word)}</button>`)
+    .join("");
+}
+
+function loadHistory() {
+  try {
+    const list = JSON.parse(localStorage.getItem("wa:history") || "[]");
+    return Array.isArray(list) ? list.filter((h) => h && h.word && h.scope).slice(0, 8) : [];
+  } catch { return []; }
+}
+
+function saveHistory(word, scope) {
+  const list = loadHistory().filter((h) => !(h.word === word && h.scope === scope));
+  list.unshift({ word, scope, ts: Date.now() });
+  localStorage.setItem("wa:history", JSON.stringify(list.slice(0, 8)));
+  renderHistory();
+}
+
+function updateMode() {
+  const pill = $("#modePill");
+  const note = $("#modeNote");
+  const footer = $("#footerModel");
+  if (state.demoMode) {
+    pill.classList.remove("live");
+    pill.innerHTML = `<i></i><span>演示模式</span>`;
+    const names = state.demoWords.map((w) => `<b>${esc(w.word)}</b>`).join(" / ");
+    note.innerHTML = `演示模式 · 仅 ${names} 可生成；<button type="button" data-open-method>配置 API</button> 解锁全部 ${state.total} 词。`;
+    footer.textContent = `DEMO / ${state.demoWords.length} WORDS`;
+  } else {
+    pill.classList.add("live");
+    pill.innerHTML = `<i></i><span>AI 生成</span>`;
+    note.textContent = `AI 生成 · ${state.model} · 结果仅为草稿，来源需人工复核`;
+    footer.textContent = `LIVE / ${state.model.toUpperCase()}`;
+  }
+  $("#wordInput").placeholder = state.demoMode ? state.demoWords.map((w) => w.word).join(" / ") : "输入词表内的单词";
+}
+
+function setLoading(word) {
+  state.loading = true;
+  $("#loading").classList.remove("hidden");
+  $("#result").classList.add("hidden");
+  $("#errorPanel").classList.add("hidden");
+  $("#emptyState").classList.add("hidden");
+  $("#generateBtn").disabled = true;
+  $("#loadingTitle").innerHTML = `正在解剖 <em>${esc(word)}</em>`;
+  const steps = $$("#loadingSteps span");
+  steps.forEach((s) => s.classList.remove("active", "done"));
+  steps[0].classList.add("active");
+  const notes = [
+    "校验词表范围，确认这个词在本次解剖的范围内。",
+    "拆解意象图式：路径、力动态、边界与终点。",
+    "追溯词源地层：直接来源、更深词根、借词时间轴。",
+    "整理搭配、易混词和记忆钩子。",
+    "做结构校验：字段、邻近词、来源和表格列数。",
+  ];
+  let step = 0;
+  $("#loadingNote").textContent = notes[0];
+  clearInterval(state.loadingTimer);
+  state.loadingTimer = setInterval(() => {
+    step = Math.min(step + 1, 4);
+    steps.forEach((s, i) => {
+      s.classList.toggle("active", i === step && step < 4);
+      s.classList.toggle("done", i < step);
+    });
+    $("#loadingNote").textContent = notes[step] || notes[4];
+    if (step >= 4) {
+      clearInterval(state.loadingTimer);
+      state.loadingTimer = null;
+    }
+  }, 2600);
+}
+
+function finishLoading(success) {
+  clearInterval(state.loadingTimer);
+  state.loadingTimer = null;
+  state.loading = false;
+  $("#generateBtn").disabled = false;
+  if (success) {
+    $$("#loadingSteps span").forEach((s) => {
+      s.classList.remove("active");
+      s.classList.add("done");
+    });
+  }
+  $("#loading").classList.add("hidden");
+}
+
+function showError(error) {
+  finishLoading(false);
+  $("#result").classList.add("hidden");
+  $("#emptyState").classList.add("hidden");
+  $("#errorPanel").classList.remove("hidden");
+  const data = error.data?.error || {};
+  const code = data.code || "UNKNOWN";
+  const title = $("#errorTitle");
+  const message = $("#errorMessage");
+  const actions = $("#errorActions");
+  actions.innerHTML = "";
+
+  const addButton = (label, attrs = {}) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ghost-btn";
+    btn.textContent = label;
+    Object.entries(attrs).forEach(([k, v]) => btn.dataset[k] = v);
+    actions.appendChild(btn);
+  };
+
+  if (code === "OUT_OF_SCOPE") {
+    title.textContent = "这个词不在当前词表里";
+    message.textContent = `“${$("#wordInput").value.trim() || "这个词"}” 不在「${state.scopes.find((s) => s.id === state.scope)?.name || ""}」范围内。可以先试一个范围内的词。`;
+    (data.suggestions || []).slice(0, 6).forEach((w) => addButton(w, { suggestWord: w }));
+  } else if (code === "DEMO_ONLY") {
+    title.textContent = "演示模式只开放示例";
+    message.textContent = "还没有配置模型 API。先试这几条示例，或打开「方法」查看如何接入真实模型。";
+    (data.demoWords || state.demoWords).forEach((item) => {
+      const word = typeof item === "string" ? item : item.word;
+      addButton(word, { demoWord: word });
+    });
+    addButton("查看配置方法", { openMethod: "1" });
+  } else if (code === "SCOPE_MISMATCH") {
+    const correct = state.scopes.find((s) => s.id === data.correctScope);
+    title.textContent = "范围和单词不匹配";
+    message.textContent = data.message || "换到这个词所属的范围再试。";
+    if (correct) addButton(`切换到「${correct.name}」`, { switchScope: correct.id });
+  } else if (code === "VALIDATION_FAILED") {
+    title.textContent = "模型输出没有通过结构校验";
+    message.textContent = "它可能在某个区块漏了字段。已经重试过一次；可以稍后再试，或换一个模型。";
+    if (data.details?.length) {
+      const p = document.createElement("p");
+      p.className = "error-detail";
+      p.textContent = data.details.slice(0, 4).join(" · ");
+      actions.appendChild(p);
+    }
+  } else if (code === "LLM_TIMEOUT") {
+    title.textContent = "生成超时";
+    message.textContent = "词源部分可能需要更长时间。稍后再试，或先换一个更短的词。";
+  } else {
+    title.textContent = "这次没有解剖成功";
+    message.textContent = error.message || "请稍后再试。";
+  }
+}
+
+function badge(text, cls = "") {
+  return `<span class="badge ${cls}">${esc(text)}</span>`;
+}
+
+function renderEntry(payload) {
+  const entry = payload.entry;
+  const meta = payload.meta || {};
+  state.entry = entry;
+  state.meta = meta;
+
+  $("#emptyState").classList.add("hidden");
+  $("#errorPanel").classList.add("hidden");
+  $("#result").classList.remove("hidden");
+
+  const scopeName = state.scopes.find((s) => s.id === state.scope)?.name || state.scope;
+  $("#entryKicker").textContent = `ENTRY / ${scopeName.toUpperCase()} · ${meta.demo ? "DEMO" : "AI DRAFT"}${payload.cached ? " · CACHED" : ""}`;
+  $("#resultWord").textContent = entry.word;
+  $("#resultIpa").textContent = entry.ipa || "";
+  $("#coreMeaning").textContent = entry.coreMeaning || "";
+  $("#resultBadges").innerHTML = [
+    ...(entry.pos || []).map((p) => badge(p)),
+    ...(entry.schemas || []).map((s) => badge(s, "green")),
+    badge(entry.category, "accent"),
+    badge(`${entry.sourceLanguage} → ${entry.deepestStratum}`),
+    badge(`证据 ${entry.confidence}`, entry.confidence === "高" ? "green" : entry.confidence === "低" || entry.confidence === "存疑" ? "accent" : "gold"),
+    badge(`词根 ${entry.root}`),
+  ].join("");
+
+  $("#definitionCard").innerHTML = `
+    <div class="definition-copy">
+      <span class="mini-label">最精炼定义</span>
+      <p>${esc(entry.definition)}</p>
+    </div>
+    <div class="formula-box">
+      <span class="mini-label">一行公式</span>
+      <code>${esc(entry.formula)}</code>
+    </div>`;
+
+  renderSections(entry);
+  renderIndex();
+  bindEntryInteractions();
+  updateSectionProgress();
+  document.title = `${entry.word} · 词源解剖室`;
+  history.replaceState(null, "", `?word=${encodeURIComponent(entry.word)}&scope=${encodeURIComponent(state.scope)}`);
+  saveHistory(entry.word, state.scope);
+  const target = $("#result");
+  const top = target.getBoundingClientRect().top + window.scrollY - 84;
+  window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+}
+
+function renderSections(entry) {
+  const html = SECTION_DEFS.map((def) => {
+    const body = buildSectionBody(def.key, entry);
+    return `
+      <section class="entry-section" id="sec-${def.key}" data-key="${def.key}">
+        <button type="button" class="section-toggle" aria-expanded="false" aria-controls="body-${def.key}">
+          <span class="section-num">${def.num}</span>
+          <span class="section-title-wrap">
+            <span class="section-title">${esc(def.title)}</span>
+            <span class="section-sub">${esc(def.sub)}</span>
+          </span>
+          <span class="section-tag">${esc(def.tag)}</span>
+          <span class="section-arrow">⌄</span>
+        </button>
+        <div class="section-body" id="body-${def.key}">${body}</div>
+      </section>`;
+  }).join("");
+  $("#entrySections").innerHTML = html;
+
+  ["schema", "neighbors"].forEach((key) => {
+    const section = $(`#sec-${key}`);
+    if (section) {
+      section.classList.add("is-open");
+      const btn = $(".section-toggle", section);
+      if (btn) btn.setAttribute("aria-expanded", "true");
+    }
+  });
+}
+
+function renderIndex() {
+  $("#sectionIndex").innerHTML = SECTION_DEFS
+    .map((def) => `<button type="button" class="index-link" data-target="${def.key}"><span>${def.num}</span><span>${def.title}</span></button>`)
+    .join("");
+}
+
+function buildSectionBody(key, entry) {
+  const s = entry.sections;
+  switch (key) {
+    case "schema": return renderSchema(s.schema);
+    case "cognitive": return renderCognitive(s.cognitive);
+    case "neighbors": return renderNeighbors(s.neighbors);
+    case "categoryCut": return renderCategory(s.categoryCut);
+    case "presuppositions": return renderPresuppositions(s.presuppositions);
+    case "posHistory": return renderPosHistory(s.posHistory);
+    case "morphology": return renderMorphology(s.morphology);
+    case "confusables": return renderConfusables(s.confusables);
+    case "collocations": return renderCollocations(s.collocations);
+    case "memoryHooks": return renderMemoryHooks(s.memoryHooks);
+    case "etymology": return renderEtymology(s.etymology);
+    case "checklist": return renderChecklist(entry);
+    default: return `<p class="empty-note">无</p>`;
+  }
+}
+
+function lead(label, value) {
+  return `<div class="section-block"><span class="mini-label">${esc(label)}</span><p class="lead">${esc(value)}</p></div>`;
+}
+
+function kvCards(items) {
+  return `<div class="kv-grid">${items.map(([label, value]) => `<div class="kv-card"><span class="mini-label">${esc(label)}</span><strong>${esc(value)}</strong></div>`).join("")}</div>`;
+}
+
+function table(headers, rows, empty = "无") {
+  if (!rows || rows.length === 0) return `<p class="empty-note">${esc(empty)}</p>`;
+  return `<div class="table-wrap"><table class="data-table"><thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${esc(Array.isArray(cell) ? cell.join(" / ") : cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+function subBlock(title, content, index = "") {
+  return `<div class="section-block"><h3 class="subhead">${index ? `<span>${esc(index)}</span>` : ""}${esc(title)}</h3>${content}</div>`;
+}
+
+function renderSchema(s) {
+  return `
+    ${lead("核心图式预判", s.prediction)}
+    <div class="path-grid">
+      ${[["起点", s.path.start], ["穿越点", s.path.through], ["终点", s.path.end]].map(([label, value], i) => `<div class="path-card"><span class="index">0${i + 1}</span><span class="mini-label">${esc(label)}</span><strong>${esc(value)}</strong></div>`).join("")}
+    </div>
+    ${kvCards([["力的方向", s.force], ["边界角色", s.boundary], ["归化", s.naturalization]])}`;
+}
+
+function renderCognitive(c) {
+  return `
+    <div class="two-col">
+      <div class="kv-card"><span class="mini-label">认知语法级类</span><strong>${esc(c.class)}</strong></div>
+      <div class="kv-card"><span class="mini-label">参照点依赖</span><strong>${esc(c.referencePoint)}</strong></div>
+    </div>
+    <div class="section-block"><div class="callout"><span class="mini-label">判定理由</span><p>${esc(c.reasoning)}</p></div></div>`;
+}
+
+function renderNeighbors(n) {
+  if (!n.words || n.words.length === 0) return `<p class="empty-note">无邻近词</p>`;
+  const target = state.entry?.word || "目标词";
+  const headers = ["维度", target, ...n.words];
+  const rows = n.rows.map((row) => [row.dimension, ...row.values]);
+  return `${table(headers, rows)}<p class="mini-label" style="margin-top:10px">只做认知维度对比；用法与语域对比见区块 08。</p>`;
+}
+
+function renderCategory(c) {
+  return `
+    <div class="callout"><span class="mini-label">底层范畴</span><strong>${esc(c.base)}</strong></div>
+    <div class="section-block">
+      <h3 class="subhead"><span>三要素</span></h3>
+      <div class="kv-grid">${c.elements.map((e) => `<div class="kv-card"><span class="mini-label">${esc(e.label)}</span><strong>${esc(e.text)}</strong></div>`).join("")}</div>
+    </div>
+    ${subBlock("与邻近范畴切割", `<ul class="bullet-list">${c.cuts.map((x) => `<li><b>vs ${esc(x.vs)}</b>：${esc(x.difference)}</li>`).join("")}</ul>`)}`;
+}
+
+function renderPresuppositions(p) {
+  return `<div class="two-col">
+    <div class="kv-card"><span class="mini-label">价值判断</span><strong>${esc(p.valueJudgment)}</strong></div>
+    <div class="kv-card"><span class="mini-label">边界管控权</span><strong>${esc(p.boundaryControl)}</strong></div>
+  </div>`;
+}
+
+function renderPosHistory(p) {
+  const rows = p.rows.map((r) => [r.period, r.form, r.pos, r.transitivity, r.meaning, r.note]);
+  return `
+    ${table(["时期", "词形", "词性", "及物性", "核心义", "备注"], rows)}
+    <div class="section-block">${kvCards([["名词化", p.nominalization], ["形容词化", p.adjectivization], ["动名词化", p.gerund]])}</div>
+    <div class="callout"><span class="mini-label">总表一句话</span><p>${esc(p.summary)}</p></div>`;
+}
+
+function renderMorphology(m) {
+  const tables = [
+    ["屈折形式", ["形式", "语法功能", "例句", "备注"], m.inflections.map((x) => [x.form, x.function, x.example, x.note])],
+    ["一级派生", ["派生词", "词性", "构词", "语义", "备注"], m.derivations1.map((x) => [x.word, x.pos, x.formation, x.meaning, x.note])],
+    ["二级派生", ["派生词", "词性", "构词", "语义", "备注"], m.derivations2.map((x) => [x.word, x.pos, x.formation, x.meaning, x.note])],
+    ["同源 / 同根词", ["词", "语言", "关系类型", "语义", "备注"], m.cognates.map((x) => [x.word, x.language, x.relation, x.semantic, x.note])],
+    ["复合 / 短语", ["形式", "结构", "语义", "例句", "备注"], m.compounds.map((x) => [x.form, x.structure, x.meaning, x.example, x.note])],
+  ];
+  return `${tables.map(([title, headers, rows], i) => subBlock(title, table(headers, rows), `0${i + 1}`)).join("")}
+    ${subBlock("族谱树", `${renderTree(m.tree)}<p class="mini-label" style="margin-top:10px">族谱树只在这里；区块 11 只讲历史叙事。</p>`, "06")}`;
+}
+
+function parseMermaid(code) {
+  const lines = String(code || "").split(/\r?\n/);
+  const labels = new Map();
+  const children = new Map();
+  const parents = new Set();
+  for (const line of lines) {
+    const m = line.match(/^\s*(\w+)\[([^\]]+)\]\s*-->\s*(\w+)\[([^\]]+)\]/);
+    if (!m) continue;
+    const [, a, la, b, lb] = m;
+    labels.set(a, la);
+    labels.set(b, lb);
+    if (!children.has(a)) children.set(a, []);
+    children.get(a).push(b);
+    parents.add(b);
+  }
+  if (!labels.size) return null;
+  const ids = [...labels.keys()];
+  const roots = ids.filter((id) => !parents.has(id));
+  return { labels, children, roots: roots.length ? roots : [ids[0]] };
+}
+
+function renderTree(code) {
+  const parsed = parseMermaid(code);
+  if (!parsed) return `<pre class="tree-code">${esc(code)}</pre>`;
+  const { labels, children, roots } = parsed;
+  const seen = new Set();
+  const renderBranch = (id) => {
+    if (seen.has(id)) return "";
+    seen.add(id);
+    const kids = children.get(id) || [];
+    return `<li><span class="tree-node">${esc(labels.get(id) || id)}</span>${kids.length ? `<ul>${kids.map(renderBranch).join("")}</ul>` : ""}</li>`;
+  };
+  const tree = `<ul class="tree-list">${roots.map(renderBranch).join("")}</ul>`;
+  return `<div class="tree-wrap">${tree}</div><details class="tree-source"><summary>Mermaid 源码</summary><pre>${esc(code)}</pre></details>`;
+}
+
+function renderConfusables(c) {
+  return `
+    ${subBlock("易混词用法对比", table(["词", "语义对比", "语域", "搭配", "情感色彩", "备注"], c.usage.map((x) => [x.word, x.contrast, x.register, x.collocation, x.connotation, x.note])), "01")}
+    ${subBlock("常见误用", table(["类型", "误用", "正确", "说明"], c.misuse.map((x) => [x.type, x.wrong, x.right, x.note])), "02")}`;
+}
+
+function renderCollocations(c) {
+  return `
+    <div class="colloc-tabs">${COLLOC_TABS.map((t, i) => `<button type="button" class="colloc-tab ${i === 0 ? "active" : ""}" data-colloc="${t.key}">${esc(t.label)}</button>`).join("")}</div>
+    <div id="collocPanel">${renderCollocTable(c, "prepositions")}</div>`;
+}
+
+function renderCollocTable(c, key) {
+  const data = c[key] || [];
+  if (key === "register") {
+    return table(["语域", "典型语境", "例句", "备注"], data.map((x) => [x.register, x.context, x.example, x.note]));
+  }
+  return table(["结构", "语义", "例句", "语域", "频率", "备注"], data.map((x) => [x.structure, x.meaning, x.example, x.register, x.frequency, x.note]));
+}
+
+function renderMemoryHooks(hooks) {
+  return `<div class="hook-grid">${hooks.map((h) => `<div class="hook-card"><span class="tag accent">${esc(h.type)}</span><strong>${esc(h.hook)}</strong><p>${esc(h.note)}</p></div>`).join("")}</div>`;
+}
+
+function renderEtymology(e) {
+  const timeline = e.timeline.map((t) => `<div class="timeline-item"><div class="timeline-period">${esc(t.period)}</div><div class="timeline-form">${esc(t.form)}</div><div class="timeline-change">${esc(t.change)}</div></div>`).join("");
+  const sources = e.sources.map((s) => {
+    const url = /^https?:\/\//i.test(s.url || "") ? s.url : "";
+    return `<div class="source-item">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>` : `<span>${esc(s.title)}</span>`}<span>${esc(url || "无链接")}</span></div>`;
+  }).join("");
+  return `
+    <div class="kv-grid">
+      <div class="kv-card"><span class="mini-label">首见世纪</span><strong>${esc(e.firstAttestation)}</strong></div>
+      <div class="kv-card"><span class="mini-label">直接来源</span><strong>${esc(e.directSource)}</strong></div>
+      <div class="kv-card"><span class="mini-label">更深词根</span><strong>${esc(e.deeperRoot)}</strong></div>
+    </div>
+    <div class="two-col">
+      <div class="kv-card"><span class="mini-label">共时构词</span><strong>${esc(e.synchronic)}</strong></div>
+      <div class="kv-card"><span class="mini-label">历时构词</span><strong>${esc(e.diachronic)}</strong></div>
+    </div>
+    <div class="section-block"><div class="callout"><span class="mini-label">借词背景</span><p>${esc(e.borrowing)}</p></div></div>
+    ${subBlock("演变时间轴", `<div class="timeline">${timeline}</div>`, "05")}
+    ${subBlock("同根词家族", `<p class="lead">${esc(e.familyNarrative)}</p>`, "06")}
+    ${subBlock("写作应用", `<p class="lead">${esc(e.writingNotes)}</p>`, "07")}
+    <div class="callout"><span class="mini-label">存疑与待考</span><p>${esc(e.uncertainties)}</p></div>
+    ${subBlock("参考来源", `<div class="source-list">${sources}</div>`, "08")}`;
+}
+
+function renderChecklist(entry) {
+  const unverified = entry.review?.unverified || [];
+  const warnings = entry.review?.warnings || [];
+  const groups = CHECKLIST_GROUPS.map((group, gi) => `
+    <div class="check-group">
+      <h3>${esc(group.title)}</h3>
+      ${group.items.map((item, ii) => `<label class="check-item"><input type="checkbox" data-check-id="g${gi}-i${ii}"><span>${esc(item)}</span></label>`).join("")}
+    </div>`).join("");
+  const total = CHECKLIST_GROUPS.reduce((n, g) => n + g.items.length, 0);
+  return `
+    <div class="review-box">
+      <h3>AI 自检 <span class="tag ${entry.confidence === "高" ? "green" : "accent"}">证据 ${esc(entry.confidence)}</span></h3>
+      <p class="mini-label">未验证</p>
+      ${unverified.length ? `<ul>${unverified.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="mini-label">无</p>`}
+      <p class="mini-label" style="margin-top:14px">风险提示</p>
+      ${warnings.length ? `<ul class="warn">${warnings.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="mini-label">无</p>`}
+    </div>
+    <div class="checklist-toolbar">
+      <div class="check-progress"><span id="checkProgressBar"></span></div>
+      <span class="check-count" id="checkCount">0 / ${total}</span>
+      <button type="button" class="ghost-btn" id="clearChecks">清空勾选</button>
+    </div>
+    <div class="check-groups" id="checkGroups">${groups}</div>
+    <p class="mini-label" style="margin-top:16px">勾选只保存在本机浏览器；AI 不会自动勾选。</p>`;
+}
+
+function bindEntryInteractions() {
+  $$(".section-toggle", $("#entrySections")).forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const section = btn.closest(".entry-section");
+      const open = !section.classList.contains("is-open");
+      section.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      updateSectionProgress();
+    });
+  });
+
+  $$(".index-link", $("#sectionIndex")).forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.target;
+      const section = $(`#sec-${target}`);
+      if (!section) return;
+      section.classList.add("is-open");
+      $(".section-toggle", section)?.setAttribute("aria-expanded", "true");
+      updateSectionProgress();
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+      setActiveIndex(target);
+    });
+  });
+
+  $$(".colloc-tab", $("#entrySections")).forEach((btn) => {
+    btn.addEventListener("click", () => {
+      $$(".colloc-tab", $("#entrySections")).forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const panel = $("#collocPanel");
+      if (panel && state.entry) panel.innerHTML = renderCollocTable(state.entry.sections.collocations, btn.dataset.colloc);
+    });
+  });
+
+  bindChecklist();
+  observeSections();
+}
+
+function bindChecklist() {
+  if (!state.entry) return;
+  const boxes = $$(".check-item input", $("#entrySections"));
+  if (!boxes.length) return;
+  const key = `wa:checks:${state.entry.word}`;
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(key) || "[]"); } catch { saved = []; }
+  boxes.forEach((box) => { box.checked = saved.includes(box.dataset.checkId); });
+  const update = () => {
+    const checked = boxes.filter((b) => b.checked).map((b) => b.dataset.checkId);
+    localStorage.setItem(key, JSON.stringify(checked));
+    updateCheckProgress(checked.length, boxes.length);
+  };
+  boxes.forEach((box) => box.addEventListener("change", update));
+  $("#clearChecks")?.addEventListener("click", () => {
+    boxes.forEach((box) => { box.checked = false; });
+    update();
+    toast("已清空本词勾选");
+  });
+  update();
+}
+
+function updateCheckProgress(count, total) {
+  const bar = $("#checkProgressBar");
+  const label = $("#checkCount");
+  if (bar) bar.style.width = `${total ? (count / total) * 100 : 0}%`;
+  if (label) label.textContent = `${count} / ${total}`;
+}
+
+function updateSectionProgress() {
+  const open = $$(".entry-section.is-open", $("#entrySections")).length;
+  $("#sectionProgress").textContent = `${String(open).padStart(2, "0")} / ${SECTION_DEFS.length}`;
+}
+
+function setAllSections(open) {
+  $$(".entry-section", $("#entrySections")).forEach((section) => {
+    section.classList.toggle("is-open", open);
+    $(".section-toggle", section)?.setAttribute("aria-expanded", String(open));
+  });
+  updateSectionProgress();
+}
+
+function setActiveIndex(key) {
+  $$(".index-link", $("#sectionIndex")).forEach((b) => b.classList.toggle("active", b.dataset.target === key));
+}
+
+function observeSections() {
+  if (state.observer) state.observer.disconnect();
+  const sections = $$(".entry-section", $("#entrySections"));
+  if (!sections.length) return;
+  state.observer = new IntersectionObserver((entries) => {
+    const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (visible.length) setActiveIndex(visible[0].target.dataset.key);
+  }, { rootMargin: "-18% 0px -72% 0px", threshold: 0 });
+  sections.forEach((s) => state.observer.observe(s));
+}
+
+function toast(message) {
+  const el = $("#toast");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function openMethod() {
+  const dialog = $("#methodDialog");
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open", "");
+}
+
+function closeMethod() {
+  const dialog = $("#methodDialog");
+  if (typeof dialog.close === "function") dialog.close();
+  else dialog.removeAttribute("open");
+}
+
+function downloadText(filename, text) {
+  const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function mdEscape(value) {
+  return String(value ?? "无").replace(/\|/g, "\\|").replace(/\n/g, "<br>");
+}
+
+function mdTable(headers, rows) {
+  if (!rows?.length) return "无\n";
+  const head = `| ${headers.map(mdEscape).join(" | ")} |`;
+  const sep = `| ${headers.map(() => "---").join(" | ")} |`;
+  return [head, sep, ...rows.map((r) => `| ${r.map(mdEscape).join(" | ")} |`)].join("\n") + "\n";
+}
+
+function entryToMarkdown(entry) {
+  const s = entry.sections;
+  const lines = [];
+  lines.push(`# ${entry.word}`, "", `> ${entry.ipa} ｜ ${entry.coreMeaning}`, "");
+  lines.push(`**词性**：${entry.pos.join(" / ")}  `);
+  lines.push(`**核心图式**：${entry.schemas.join(" / ")}  `);
+  lines.push(`**底层范畴**：${entry.category}  `);
+  lines.push(`**词源**：${entry.sourceLanguage} → ${entry.deepestStratum} ｜ 词根 ${entry.root}  `);
+  lines.push(`**认知语法级类**：${entry.grammaticalClass}  `);
+  lines.push(`**证据等级**：${entry.confidence}`, "");
+  lines.push(`## 0 · 最精炼定义`, "", entry.definition, "", "```", entry.formula, "```", "");
+  lines.push(`## 1 · 意象图式解剖`, "", `${s.schema.prediction}`, "", `- 起点：${s.schema.path.start}`, `- 穿越点：${s.schema.path.through}`, `- 终点：${s.schema.path.end}`, `- 力的方向：${s.schema.force}`, `- 边界角色：${s.schema.boundary}`, `- 归化：${s.schema.naturalization}`, "");
+  lines.push(`## 2 · 认知语法定位`, "", `- 级类：${s.cognitive.class}`, `- 参照点依赖：${s.cognitive.referencePoint}`, `- 判定理由：${s.cognitive.reasoning}`, "");
+  lines.push(`## 3 · 邻近词认知对比`, "", mdTable(["维度", ...s.neighbors.words], s.neighbors.rows.map((r) => [r.dimension, ...r.values.slice(1)])));
+  lines.push(`## 4 · 范畴切割`, "", `底层范畴：${s.categoryCut.base}`, "", ...s.categoryCut.elements.map((e) => `- **${e.label}**：${e.text}`), "", ...s.categoryCut.cuts.map((c) => `- vs ${c.vs}：${c.difference}`), "");
+  lines.push(`## 5 · 隐藏预设`, "", `- 价值判断：${s.presuppositions.valueJudgment}`, `- 边界管控权：${s.presuppositions.boundaryControl}`, "");
+  lines.push(`## 6 · 词性变迁`, "", mdTable(["时期", "词形", "词性", "及物性", "核心义", "备注"], s.posHistory.rows.map((r) => [r.period, r.form, r.pos, r.transitivity, r.meaning, r.note])), `- 名词化：${s.posHistory.nominalization}`, `- 形容词化：${s.posHistory.adjectivization}`, `- 动名词化：${s.posHistory.gerund}`, `- 总表：${s.posHistory.summary}`, "");
+  lines.push(`## 7 · 形态派生与族谱树`, "", "### 屈折形式", mdTable(["形式", "语法功能", "例句", "备注"], s.morphology.inflections.map((r) => [r.form, r.function, r.example, r.note])), "### 一级派生", mdTable(["派生词", "词性", "构词", "语义", "备注"], s.morphology.derivations1.map((r) => [r.word, r.pos, r.formation, r.meaning, r.note])), "### 二级派生", mdTable(["派生词", "词性", "构词", "语义", "备注"], s.morphology.derivations2.map((r) => [r.word, r.pos, r.formation, r.meaning, r.note])), "### 同源/同根", mdTable(["词", "语言", "关系类型", "语义", "备注"], s.morphology.cognates.map((r) => [r.word, r.language, r.relation, r.semantic, r.note])), "### 复合/短语", mdTable(["形式", "结构", "语义", "例句", "备注"], s.morphology.compounds.map((r) => [r.form, r.structure, r.meaning, r.example, r.note])), "### 族谱树", "", "```mermaid", s.morphology.tree, "```", "");
+  lines.push(`## 8 · 易混词与误用`, "", "### 易混词用法", mdTable(["词", "语义对比", "语域", "搭配", "情感色彩", "备注"], s.confusables.usage.map((r) => [r.word, r.contrast, r.register, r.collocation, r.connotation, r.note])), "### 常见误用", mdTable(["类型", "误用", "正确", "说明"], s.confusables.misuse.map((r) => [r.type, r.wrong, r.right, r.note])));
+  lines.push(`## 9 · 搭配矩阵`, "");
+  for (const tab of COLLOC_TABS) {
+    lines.push(`### ${tab.label}`, "");
+    if (tab.key === "register") lines.push(mdTable(["语域", "典型语境", "例句", "备注"], s.collocations.register.map((r) => [r.register, r.context, r.example, r.note])));
+    else lines.push(mdTable(["结构", "语义", "例句", "语域", "频率", "备注"], s.collocations[tab.key].map((r) => [r.structure, r.meaning, r.example, r.register, r.frequency, r.note])));
+  }
+  lines.push(`## 10 · 记忆钩子`, "", mdTable(["类型", "钩子", "说明"], s.memoryHooks.map((r) => [r.type, r.hook, r.note])));
+  lines.push(`## 11 · 词源考古`, "", `- 首见：${s.etymology.firstAttestation}`, `- 现代核心义：${s.etymology.modernMeaning}`, `- 共时构词：${s.etymology.synchronic}`, `- 历时构词：${s.etymology.diachronic}`, `- 直接来源：${s.etymology.directSource}`, `- 更深词根：${s.etymology.deeperRoot}`, `- 借词背景：${s.etymology.borrowing}`, "", "### 时间轴", "", ...s.etymology.timeline.map((t) => `- **${t.period}**｜${t.form}：${t.change}`), "", `### 同根词家族`, "", s.etymology.familyNarrative, "", `### 写作应用`, "", s.etymology.writingNotes, "", `### 存疑与待考`, "", s.etymology.uncertainties, "", "### 参考来源", "", ...s.etymology.sources.map((x) => `- [${x.title}](${x.url})`), "");
+  lines.push(`## 12 · 检查清单`, "", "> AI 自检：", ...(entry.review.unverified.length ? entry.review.unverified.map((x) => `- 未验证：${x}`) : ["- 未验证：无"]), ...(entry.review.warnings.length ? entry.review.warnings.map((x) => `- 风险：${x}`) : []), "", "> 42 项人工检查表请在网页中勾选；勾选不会自动改状态。", "");
+  return lines.join("\n");
+}
+
+async function generate(word, opts = {}) {
+  if (state.loading) return;
+  const normalized = String(word || "").trim().toLowerCase();
+  if (!normalized) return;
+  if (opts.scope) setScope(opts.scope);
+  $("#wordInput").value = normalized;
+  hideSuggestions();
+  setLoading(normalized);
+  try {
+    const payload = await fetchJson("/api/generate", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ word: normalized, scope: state.scope }),
+    });
+    await sleep(260);
+    finishLoading(true);
+    renderEntry(payload);
+  } catch (error) {
+    const code = error.data?.error?.code;
+    if (code === "SCOPE_MISMATCH" && error.data.error.correctScope && opts._retried !== true) {
+      setScope(error.data.error.correctScope);
+      finishLoading(false);
+      return generate(normalized, { scope: error.data.error.correctScope, _retried: true });
+    }
+    showError(error);
+  }
+}
+
+function selectSuggestion(index) {
+  const item = state.suggestions[index];
+  if (!item) return;
+  $("#wordInput").value = item.word;
+  hideSuggestions();
+  generate(item.word, { scope: item.scope });
+}
+
+function moveSuggestion(delta) {
+  if (!state.suggestions.length) return;
+  const count = state.suggestions.length;
+  state.suggestionIndex = (state.suggestionIndex + delta + count) % count;
+  $$(".suggestion", $("#suggestions")).forEach((el, i) => el.classList.toggle("active", i === state.suggestionIndex));
+  const active = $(".suggestion.active", $("#suggestions"));
+  active?.scrollIntoView({ block: "nearest" });
+}
+
+function bindStaticEvents() {
+  $("#searchForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const word = $("#wordInput").value.trim().toLowerCase();
+    if (!word) {
+      $("#wordInput").focus();
+      $("#wordInput").animate?.([{ transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(0)" }], { duration: 180 });
+      return;
+    }
+    generate(word);
+  });
+
+  $("#scopeSelect").addEventListener("change", (event) => {
+    setScope(event.target.value);
+  });
+
+  $("#wordInput").addEventListener("input", scheduleSearch);
+  $("#wordInput").addEventListener("focus", () => {
+    if ($("#wordInput").value.trim()) scheduleSearch();
+  });
+  $("#wordInput").addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      hideSuggestions();
+      return;
+    }
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      moveSuggestion(1);
+      return;
+    }
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      moveSuggestion(-1);
+      return;
+    }
+    if (event.key === "Enter" && state.suggestionIndex >= 0) {
+      event.preventDefault();
+      selectSuggestion(state.suggestionIndex);
+    }
+  });
+  $("#suggestions").addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-word]");
+    if (!btn) return;
+    selectSuggestion(Number(btn.dataset.index));
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".word-field")) hideSuggestions();
+  });
+
+  $("#quickWords").addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-word]");
+    if (!btn) return;
+    setScope(btn.dataset.scope);
+    $("#wordInput").value = btn.dataset.word;
+    generate(btn.dataset.word);
+  });
+
+  $("#historyWords").addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-word]");
+    if (!btn) return;
+    setScope(btn.dataset.scope);
+    $("#wordInput").value = btn.dataset.word;
+    generate(btn.dataset.word);
+  });
+
+  $("#errorActions").addEventListener("click", (event) => {
+    const btn = event.target.closest("button");
+    if (!btn) return;
+    if (btn.dataset.suggestWord) {
+      $("#wordInput").value = btn.dataset.suggestWord;
+      generate(btn.dataset.suggestWord);
+    } else if (btn.dataset.demoWord) {
+      $("#wordInput").value = btn.dataset.demoWord;
+      generate(btn.dataset.demoWord);
+    } else if (btn.dataset.switchScope) {
+      setScope(btn.dataset.switchScope);
+      generate($("#wordInput").value.trim().toLowerCase(), { scope: btn.dataset.switchScope });
+    } else if (btn.dataset.openMethod) {
+      openMethod();
+    }
+  });
+
+  $("#methodBtn").addEventListener("click", openMethod);
+  $("#closeDialog").addEventListener("click", closeMethod);
+  $("#methodDialog").addEventListener("click", (event) => {
+    if (event.target === $("#methodDialog")) closeMethod();
+  });
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-open-method]")) openMethod();
+    if (event.target.closest("[data-demo-word]")) {
+      const word = event.target.closest("[data-demo-word]").dataset.demoWord;
+      $("#wordInput").value = word;
+      generate(word);
+    }
+  });
+
+  $("#expandAll").addEventListener("click", () => setAllSections(true));
+  $("#collapseAll").addEventListener("click", () => setAllSections(false));
+  $("#exportMd").addEventListener("click", () => {
+    if (!state.entry) return;
+    downloadText(`${state.entry.word}-word-atlas.md`, entryToMarkdown(state.entry));
+    toast("Markdown 已开始下载");
+  });
+  $("#copyJson").addEventListener("click", async () => {
+    if (!state.entry) return;
+    const text = JSON.stringify(state.entry, null, 2);
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("JSON 已复制");
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      toast("JSON 已复制");
+    }
+  });
+}
+
+async function init() {
+  bindStaticEvents();
+  try {
+    const data = await fetchJson("/api/words");
+    state.scopes = data.scopes || [];
+    state.demoMode = Boolean(data.demoMode);
+    state.demoWords = (data.demoWords || []).map((w) => typeof w === "string" ? { word: w, scope: "c4" } : w);
+    state.model = data.model || "demo";
+    state.total = data.total || state.scopes.reduce((n, s) => n + (s.count || 0), 0);
+    $("#wordCount").textContent = String(state.total);
+    $("#scopeCount").textContent = String(state.scopes.length);
+    renderScopes();
+    setScope(state.scopes[0]?.id || "c4");
+    updateMode();
+    renderHistory();
+
+    const params = new URLSearchParams(location.search);
+    const seed = params.get("word");
+    const seedScope = params.get("scope");
+    if (seed) {
+      if (seedScope) setScope(seedScope);
+      $("#wordInput").value = seed;
+      await generate(seed, { scope: state.scope });
+    }
+  } catch (error) {
+    $("#emptyState").classList.add("hidden");
+    $("#errorPanel").classList.remove("hidden");
+    $("#errorTitle").textContent = "词表服务没有启动";
+    $("#errorMessage").textContent = "请确认本地服务正在运行：node server.mjs。";
+  }
+}
+
+init();

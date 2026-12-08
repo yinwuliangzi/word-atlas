@@ -1,0 +1,7 @@
+.env
+data/cache/
+node_modules/
+edge-*/
+shot-*.png
+*.log
+.DS_Store
