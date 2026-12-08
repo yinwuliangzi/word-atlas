@@ -622,7 +622,9 @@ function createSession(userId) {
 }
 
 function setSessionCookie(req, res, token) {
-  const secure = req.headers["x-forwarded-proto"] === "https" || process.env.COOKIE_SECURE === "1";
+  const host = String(req.headers.host || "");
+  const publicHost = host && !/^(127\.0\.0\.1|localhost)(:\d+)?$/i.test(host);
+  const secure = req.headers["x-forwarded-proto"] === "https" || process.env.COOKIE_SECURE === "1" || publicHost;
   res.setHeader("Set-Cookie", `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; Path=/; Max-Age=${SESSION_DAYS * 24 * 60 * 60}; SameSite=Lax${secure ? "; Secure" : ""}`);
 }
 
