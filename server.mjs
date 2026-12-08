@@ -486,6 +486,63 @@ async function handleSearch(res, url) {
   return json(res, 200, { results: suggestionsFor(q, scopeId, limit) });
 }
 
+function toCard(item) {
+  return {
+    word: item.word,
+    scope: item.scope,
+    scopeName: getScope(item.scope)?.name || item.scope,
+    phon: item.phon || "",
+    pos: item.pos || [],
+    posLabel: item.posLabel || (item.pos || []).join(" / "),
+    brief: item.brief || item.meaning || "",
+    meaning: item.meaning || item.brief || "",
+    en: item.en || "",
+    zh: item.zh || "",
+    syn: item.syn || "",
+    root: item.root || "",
+    topic: item.topic || "",
+  };
+}
+
+function shuffledCards(scopeId, limit) {
+  const pool = scopeWords(scopeId).slice();
+  for (let i = pool.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, limit).map(toCard);
+}
+
+async function handleStudy(res, url) {
+  const scopeId = String(url.searchParams.get("scope") || "c4").trim();
+  if (!getScope(scopeId)) return apiError(res, 400, "SCOPE_REQUIRED", "请选择一个有效范围");
+  const limit = Math.max(1, Math.min(80, Number(url.searchParams.get("limit") || 40)));
+  return json(res, 200, {
+    scope: scopeId,
+    scopeName: getScope(scopeId).name,
+    cards: shuffledCards(scopeId, limit),
+  });
+}
+
+async function handleCards(req, res) {
+  let body;
+  try {
+    body = await readBody(req);
+  } catch (error) {
+    return apiError(res, 400, "BAD_BODY", error.message);
+  }
+  const items = Array.isArray(body.items) ? body.items.slice(0, 200) : [];
+  const cards = [];
+  for (const item of items) {
+    const word = normalizeWord(item?.word);
+    const scope = String(item?.scope || "").trim();
+    if (!word || !scope) continue;
+    const info = getWordInfo(word, scope);
+    if (info) cards.push(toCard(info));
+  }
+  return json(res, 200, { cards });
+}
+
 async function serveStatic(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   let pathname = decodeURIComponent(url.pathname);
@@ -528,6 +585,12 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && url.pathname === "/api/search") {
       return await handleSearch(res, url);
+    }
+    if (req.method === "GET" && url.pathname === "/api/study") {
+      return await handleStudy(res, url);
+    }
+    if (req.method === "POST" && url.pathname === "/api/cards") {
+      return await handleCards(req, res);
     }
     if (req.method === "POST" && url.pathname === "/api/generate") {
       return await handleGenerate(req, res);

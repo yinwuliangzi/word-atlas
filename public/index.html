@@ -18,6 +18,8 @@
     </a>
     <nav class="topnav" aria-label="主导航">
       <a href="#search">检索</a>
+      <button type="button" id="studyBtn">背单词</button>
+      <button type="button" id="wordbookBtn">生词本 <span class="nav-count" id="wordbookCount">0</span></button>
       <button type="button" id="methodBtn">方法</button>
       <span class="mode-pill" id="modePill"><i></i><span>加载中</span></span>
     </nav>
@@ -105,7 +107,10 @@
           </div>
           <p class="core-meaning" id="coreMeaning"></p>
         </div>
-        <div class="result-badges" id="resultBadges"></div>
+        <div class="result-side">
+          <div class="result-badges" id="resultBadges"></div>
+          <button type="button" class="star-result" id="starResult">☆ 加入生词本</button>
+        </div>
       </div>
 
       <div class="definition-card" id="definitionCard"></div>
@@ -197,6 +202,49 @@ PORT=8787</code></pre>
       </div>
     </div>
   </dialog>
+
+  <div id="studyOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="studyTitle">
+    <div class="overlay-shell study-shell">
+      <header class="overlay-head">
+        <div>
+          <p class="eyebrow">FLASHCARDS</p>
+          <h2 id="studyTitle">背单词</h2>
+        </div>
+        <div class="overlay-head-actions">
+          <select id="studyScope" class="mini-select" aria-label="背单词范围"></select>
+          <button type="button" class="icon-btn" id="closeStudy" aria-label="关闭">×</button>
+        </div>
+      </header>
+      <div class="study-progress"><span id="studyProgressBar"></span></div>
+      <div class="study-meta">
+        <span id="studyProgressText">0 / 0</span>
+        <span id="studyKnownText">认识 0</span>
+      </div>
+      <div id="studyStage" class="study-stage"></div>
+      <div class="study-actions" id="studyActions"></div>
+      <p class="study-hint">点击卡片翻面；不认识的词会自动加入生词本。</p>
+    </div>
+  </div>
+
+  <div id="wordbookOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="wordbookTitle">
+    <div class="overlay-shell wordbook-shell">
+      <header class="overlay-head">
+        <div>
+          <p class="eyebrow">SAVED WORDS</p>
+          <h2 id="wordbookTitle">生词本</h2>
+        </div>
+        <button type="button" class="icon-btn" id="closeWordbook" aria-label="关闭">×</button>
+      </header>
+      <div class="wordbook-toolbar">
+        <span id="wordbookMeta">0 个词</span>
+        <div class="wordbook-tools">
+          <button type="button" class="primary-sm" id="reviewStars">复习生词本</button>
+          <button type="button" class="ghost-btn" id="clearStars">清空</button>
+        </div>
+      </div>
+      <div id="wordbookList" class="wordbook-list"></div>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

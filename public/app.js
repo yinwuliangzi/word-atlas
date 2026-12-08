@@ -16,6 +16,15 @@ const state = {
   suggestions: [],
   suggestionIndex: -1,
   searchTimer: null,
+  stars: [],
+  study: {
+    deck: [],
+    index: 0,
+    revealed: false,
+    known: new Set(),
+    mode: "all",
+    scope: "c4",
+  },
 };
 
 const SECTION_DEFS = [
@@ -425,6 +434,7 @@ function renderEntry(payload) {
   const target = $("#result");
   const top = target.getBoundingClientRect().top + window.scrollY - 84;
   window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+  syncStarButtons();
 }
 
 function renderSections(entry) {
@@ -773,6 +783,248 @@ function toast(message) {
   toast.timer = setTimeout(() => el.classList.remove("show"), 2600);
 }
 
+function loadStars() {
+  try {
+    const list = JSON.parse(localStorage.getItem("wa:stars") || "[]");
+    return Array.isArray(list) ? list.filter((x) => x && x.word && x.scope) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveStars(list) {
+  state.stars = list;
+  localStorage.setItem("wa:stars", JSON.stringify(list));
+  updateWordbookCount();
+}
+
+function starKey(word, scope) {
+  return `${scope}::${String(word).toLowerCase()}`;
+}
+
+function isStarred(word, scope) {
+  return state.stars.some((x) => starKey(x.word, x.scope) === starKey(word, scope));
+}
+
+function updateWordbookCount() {
+  const count = state.stars.length;
+  const el = $("#wordbookCount");
+  if (el) el.textContent = String(count);
+  const meta = $("#wordbookMeta");
+  if (meta) meta.textContent = `${count} 个词`;
+  const review = $("#reviewStars");
+  if (review) review.disabled = count === 0;
+}
+
+function toggleStar(item, silent = false) {
+  if (!item?.word || !item?.scope) return;
+  const key = starKey(item.word, item.scope);
+  const exists = state.stars.some((x) => starKey(x.word, x.scope) === key);
+  if (exists) {
+    saveStars(state.stars.filter((x) => starKey(x.word, x.scope) !== key));
+    if (!silent) toast(`已从生词本移除 ${item.word}`);
+  } else {
+    saveStars([
+      { word: item.word, scope: item.scope, brief: item.brief || item.meaning || "", meaning: item.meaning || item.brief || "", ts: Date.now() },
+      ...state.stars,
+    ]);
+    if (!silent) toast(`已加入生词本 ${item.word}`);
+  }
+  syncStarButtons();
+  if (!$("#wordbookOverlay").classList.contains("hidden")) renderWordbook();
+}
+
+function syncStarButtons() {
+  const entry = state.entry;
+  const btn = $("#starResult");
+  if (!btn || !entry) return;
+  const starred = isStarred(entry.word, state.scope);
+  btn.textContent = starred ? "★ 已在生词本" : "☆ 加入生词本";
+  btn.classList.toggle("is-starred", starred);
+  const studyBtn = $("#studyStarBtn");
+  if (studyBtn && state.study.deck[state.study.index]) {
+    const card = state.study.deck[state.study.index];
+    const on = isStarred(card.word, card.scope);
+    studyBtn.textContent = on ? "★ 已在生词本" : "☆ 加入生词本";
+  }
+}
+
+function openModal(id) {
+  const el = $(`#${id}`);
+  if (!el) return;
+  el.classList.remove("hidden");
+  document.body.classList.add("modal-open");
+}
+
+function closeModal(id) {
+  const el = $(`#${id}`);
+  if (!el) return;
+  el.classList.add("hidden");
+  if (["studyOverlay", "wordbookOverlay"].every((x) => $(`#${x}`).classList.contains("hidden"))) {
+    document.body.classList.remove("modal-open");
+  }
+}
+
+function renderStudyScopes() {
+  const select = $("#studyScope");
+  if (!select) return;
+  select.innerHTML = state.scopes.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+}
+
+async function openStudy(mode = "all") {
+  const reviewMode = mode === "stars";
+  let cards = [];
+  openModal("studyOverlay");
+  $("#studyTitle").textContent = reviewMode ? "复习生词本" : "背单词";
+  $("#studyStage").innerHTML = `<div class="study-empty"><strong>正在取词…</strong>马上开始。</div>`;
+  $("#studyActions").innerHTML = "";
+  $("#studyScope").disabled = reviewMode;
+  $("#studyScope").value = state.scope;
+
+  try {
+    if (reviewMode) {
+      if (!state.stars.length) {
+        $("#studyStage").innerHTML = `<div class="study-empty"><strong>生词本还是空的</strong>在背单词时点“不认识”，或从词条页加入生词本。</div>`;
+        return;
+      }
+      const data = await fetchJson("/api/cards", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ items: state.stars }),
+      });
+      cards = data.cards || [];
+    } else {
+      const data = await fetchJson(`/api/study?scope=${encodeURIComponent(state.scope)}&limit=40`);
+      cards = data.cards || [];
+    }
+  } catch (error) {
+    $("#studyStage").innerHTML = `<div class="study-empty"><strong>取词失败</strong>${esc(error.message)}</div>`;
+    return;
+  }
+
+  state.study = {
+    deck: cards,
+    index: 0,
+    revealed: false,
+    known: new Set(),
+    mode,
+    scope: state.scope,
+  };
+  renderStudy();
+}
+
+function renderStudy() {
+  const s = state.study;
+  const stage = $("#studyStage");
+  const actions = $("#studyActions");
+  if (!stage) return;
+  if (!s.deck.length) {
+    stage.innerHTML = `<div class="study-empty"><strong>这个词表还没有卡片</strong>换一个范围试试。</div>`;
+    actions.innerHTML = "";
+    return;
+  }
+  if (s.index >= s.deck.length) {
+    stage.innerHTML = `<div class="study-empty"><strong>这一组走完了</strong>本组认识 ${s.known.size} / ${s.deck.length} 个。不认识的词已经进了生词本。</div>`;
+    actions.innerHTML = `
+      <button type="button" class="primary-btn" id="studyAgain">再来一组</button>
+      <button type="button" class="ghost-btn" id="studyToBook">查看生词本</button>`;
+    $("#studyAgain")?.addEventListener("click", () => openStudy("all"));
+    $("#studyToBook")?.addEventListener("click", () => { closeModal("studyOverlay"); openWordbook(); });
+    updateStudyProgress();
+    return;
+  }
+
+  const card = s.deck[s.index];
+  const starred = isStarred(card.word, card.scope);
+  const pct = ((s.index) / s.deck.length) * 100;
+  $("#studyProgressBar").style.width = `${pct}%`;
+  $("#studyProgressText").textContent = `${s.index + 1} / ${s.deck.length}`;
+  $("#studyKnownText").textContent = `认识 ${s.known.size}`;
+  $("#studyScope").value = card.scope;
+
+  if (!s.revealed) {
+    stage.innerHTML = `
+      <div class="study-card" id="studyCard" tabindex="0" role="button" aria-label="翻面">
+        <div class="study-word">${esc(card.word)}</div>
+        <div class="study-scope">${esc(card.scopeName || "")}</div>
+        <div class="study-prompt">点击翻面 / 看释义</div>
+      </div>`;
+    actions.innerHTML = `
+      <button type="button" class="primary-btn" id="studyReveal">翻面</button>
+      <button type="button" class="ghost-btn" id="studyStarBtn">${starred ? "★ 已在生词本" : "☆ 加入生词本"}</button>`;
+    $("#studyReveal")?.addEventListener("click", () => { s.revealed = true; renderStudy(); });
+    $("#studyCard")?.addEventListener("click", () => { s.revealed = true; renderStudy(); });
+    $("#studyStarBtn")?.addEventListener("click", () => { toggleStar(card); syncStarButtons(); });
+  } else {
+    stage.innerHTML = `
+      <div class="study-card" id="studyCard">
+        <div class="study-back">
+          <span class="phon">${esc(card.phon || "—")}</span><span class="pos">${esc((card.pos || []).join(" / "))}</span>
+          <p class="meaning">${esc(card.meaning || card.brief || "无")}</p>
+          ${card.en ? `<p class="example">${esc(card.en)}${card.zh ? `<em>${esc(card.zh)}</em>` : ""}</p>` : ""}
+          ${card.root ? `<p class="root"><b>词根</b> ${esc(card.root)}</p>` : ""}
+          ${card.syn ? `<p class="root"><b>同义</b> ${esc(card.syn)}</p>` : ""}
+        </div>
+      </div>`;
+    actions.innerHTML = `
+      <button type="button" class="ghost-btn" id="studyUnknown">不认识，加入生词本</button>
+      <button type="button" class="primary-btn" id="studyKnown">认识，下一个</button>`;
+    $("#studyUnknown")?.addEventListener("click", () => nextStudy(false));
+    $("#studyKnown")?.addEventListener("click", () => nextStudy(true));
+  }
+  updateStudyProgress();
+}
+
+function updateStudyProgress() {
+  const s = state.study;
+  const total = s.deck.length || 1;
+  $("#studyProgressBar").style.width = `${(Math.min(s.index, total) / total) * 100}%`;
+}
+
+function nextStudy(known) {
+  const s = state.study;
+  const card = s.deck[s.index];
+  if (!card) return;
+  if (known) {
+    s.known.add(starKey(card.word, card.scope));
+  } else if (!isStarred(card.word, card.scope)) {
+    toggleStar(card, true);
+  }
+  s.index += 1;
+  s.revealed = false;
+  renderStudy();
+}
+
+function openWordbook() {
+  openModal("wordbookOverlay");
+  updateWordbookCount();
+  renderWordbook();
+}
+
+function renderWordbook() {
+  const list = $("#wordbookList");
+  if (!list) return;
+  updateWordbookCount();
+  if (!state.stars.length) {
+    list.innerHTML = `<div class="study-empty"><strong>生词本还是空的</strong>背单词时点“不认识”，或在词条页点“加入生词本”。</div>`;
+    list.style.border = "0";
+    list.style.background = "transparent";
+    return;
+  }
+  list.style.border = "";
+  list.style.background = "";
+  list.innerHTML = state.stars.map((item) => `
+    <div class="wordbook-item">
+      <div class="wordbook-word">${esc(item.word)}</div>
+      <div class="wordbook-meaning">${esc(item.meaning || item.brief || "无")}</div>
+      <div class="wordbook-actions">
+        <button type="button" data-wb-action="study" data-word="${esc(item.word)}" data-scope="${esc(item.scope)}">解剖</button>
+        <button type="button" data-wb-action="remove" data-word="${esc(item.word)}" data-scope="${esc(item.scope)}">移除</button>
+      </div>
+    </div>`).join("");
+}
+
+
 function openMethod() {
   const dialog = $("#methodDialog");
   if (typeof dialog.showModal === "function") dialog.showModal();
@@ -964,6 +1216,55 @@ function bindStaticEvents() {
   });
 
   $("#methodBtn").addEventListener("click", openMethod);
+  $("#studyBtn").addEventListener("click", () => openStudy("all"));
+  $("#wordbookBtn").addEventListener("click", openWordbook);
+  $("#closeStudy").addEventListener("click", () => closeModal("studyOverlay"));
+  $("#closeWordbook").addEventListener("click", () => closeModal("wordbookOverlay"));
+  $("#studyScope").addEventListener("change", (event) => {
+    setScope(event.target.value);
+    openStudy("all");
+  });
+  $("#reviewStars").addEventListener("click", () => {
+    closeModal("wordbookOverlay");
+    openStudy("stars");
+  });
+  $("#clearStars").addEventListener("click", () => {
+    if (!state.stars.length) return;
+    if (!window.confirm("清空生词本？此操作不可撤销。")) return;
+    saveStars([]);
+    renderWordbook();
+    syncStarButtons();
+    toast("生词本已清空");
+  });
+  $("#wordbookList").addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-wb-action]");
+    if (!btn) return;
+    const word = btn.dataset.word;
+    const scope = btn.dataset.scope;
+    if (btn.dataset.wbAction === "remove") {
+      const item = state.stars.find((x) => starKey(x.word, x.scope) === starKey(word, scope));
+      if (item) toggleStar(item);
+      renderWordbook();
+    } else {
+      closeModal("wordbookOverlay");
+      $("#wordInput").value = word;
+      generate(word, { scope });
+    }
+  });
+  $("#starResult").addEventListener("click", () => {
+    if (!state.entry) return;
+    toggleStar({ word: state.entry.word, scope: state.scope, brief: state.entry.coreMeaning, meaning: state.entry.coreMeaning });
+  });
+  $$(".overlay").forEach((overlay) => {
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) closeModal(overlay.id);
+    });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (!$("#studyOverlay").classList.contains("hidden")) closeModal("studyOverlay");
+    else if (!$("#wordbookOverlay").classList.contains("hidden")) closeModal("wordbookOverlay");
+  });
   $("#closeDialog").addEventListener("click", closeMethod);
   $("#methodDialog").addEventListener("click", (event) => {
     if (event.target === $("#methodDialog")) closeMethod();
@@ -1011,9 +1312,12 @@ async function init() {
     state.demoWords = (data.demoWords || []).map((w) => typeof w === "string" ? { word: w, scope: "c4" } : w);
     state.model = data.model || "demo";
     state.total = data.total || state.scopes.reduce((n, s) => n + (s.count || 0), 0);
+    state.stars = loadStars();
     $("#wordCount").textContent = String(state.total);
     $("#scopeCount").textContent = String(state.scopes.length);
     renderScopes();
+    renderStudyScopes();
+    updateWordbookCount();
     setScope(state.scopes[0]?.id || "c4");
     updateMode();
     renderHistory();
