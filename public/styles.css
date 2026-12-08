@@ -985,6 +985,99 @@ body.modal-open { overflow: hidden; }
 .wordbook-actions button { border: 1px solid var(--line); background: transparent; padding: 5px 7px; color: var(--muted); cursor: pointer; font-family: var(--mono); font-size: 8px; }
 .wordbook-actions button:hover { border-color: var(--accent); color: var(--accent); }
 
+/* ---------- quiz ---------- */
+.quiz-shell { width: min(780px, 100%); }
+.quiz-tabs { display: flex; gap: 4px; margin-top: 20px; }
+.quiz-tab {
+  border: 1px solid var(--line);
+  background: transparent;
+  padding: 7px 11px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 9px;
+}
+.quiz-tab.active { border-color: var(--ink); background: var(--ink); color: var(--paper-2); }
+.quiz-stage { margin-top: 18px; min-height: 250px; }
+.quiz-question { padding: 26px 24px; border: 1px solid var(--line-strong); background: var(--paper); }
+.quiz-kicker { color: var(--faint); font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; }
+.quiz-word { margin-top: 12px; font-family: var(--serif); font-size: clamp(44px, 6vw, 68px); line-height: 1.05; letter-spacing: -0.04em; }
+.quiz-prompt { margin-top: 12px; color: var(--ink-2); font-size: 18px; line-height: 1.6; }
+.quiz-hint { margin-top: 8px; color: var(--faint); font-family: var(--mono); font-size: 10px; }
+.quiz-options { display: grid; gap: 7px; margin-top: 18px; }
+.quiz-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  padding: 11px 13px;
+  color: var(--ink-2);
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.6;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.quiz-option:hover { border-color: var(--accent); background: rgba(182, 68, 45, 0.04); }
+.quiz-option .letter { color: var(--faint); font-family: var(--mono); font-size: 9px; padding-top: 2px; }
+.quiz-option.correct { border-color: var(--green); background: rgba(49, 91, 76, 0.07); }
+.quiz-option.wrong { border-color: var(--accent); background: rgba(182, 68, 45, 0.07); }
+.quiz-option:disabled { cursor: default; }
+.quiz-feedback { margin-top: 14px; padding: 12px 14px; border-left: 2px solid var(--line-strong); color: var(--muted); font-size: 12px; line-height: 1.7; }
+.quiz-feedback.ok { border-color: var(--green); color: var(--green); }
+.quiz-feedback.bad { border-color: var(--accent); color: var(--accent-dark); }
+.quiz-spell-form { display: flex; gap: 8px; margin-top: 18px; }
+.quiz-spell-form input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-2);
+  padding: 12px 14px;
+  outline: 0;
+  font-family: var(--serif);
+  font-size: 22px;
+}
+.quiz-spell-form input:focus { border-color: var(--accent); }
+.quiz-spell-form .primary-btn { min-width: 110px; min-height: 48px; }
+.quiz-result { padding: 40px 22px; text-align: center; border: 1px solid var(--line); background: var(--paper); }
+.quiz-result strong { display: block; font-family: var(--serif); font-size: 54px; font-weight: 400; line-height: 1; }
+.quiz-result p { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+
+/* ---------- account ---------- */
+.account-shell { width: min(460px, 100%); }
+.account-tabs { display: flex; gap: 4px; margin-top: 22px; }
+.account-tab {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: transparent;
+  padding: 8px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 9px;
+}
+.account-tab.active { border-color: var(--ink); background: var(--ink); color: var(--paper-2); }
+.account-form { display: grid; gap: 14px; margin-top: 20px; }
+.form-field { display: grid; gap: 5px; }
+.form-field > span { color: var(--faint); font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; }
+.form-field input {
+  border: 1px solid var(--line-strong);
+  background: var(--paper-2);
+  padding: 10px 12px;
+  outline: 0;
+  font-size: 15px;
+}
+.form-field input:focus { border-color: var(--accent); }
+.form-error { min-height: 18px; margin: 0; color: var(--accent-dark); font-size: 11px; }
+.account-form .primary-btn { justify-self: start; min-height: 42px; min-width: 120px; }
+.account-note { margin: 18px 0 0; color: var(--faint); font-size: 11px; line-height: 1.7; }
+.account-user { margin-top: 24px; padding: 18px; border: 1px solid var(--line); background: var(--paper); }
+.account-user strong { display: block; margin-top: 4px; font-family: var(--serif); font-size: 26px; font-weight: 400; }
+.account-sync { margin: 14px 0 18px; color: var(--muted); font-size: 12px; }
+.account-sync span { color: var(--green); }
+
 @media (max-width: 700px) {
   .overlay { padding: 0; align-items: stretch; }
   .overlay-shell { max-height: none; min-height: 100vh; border: 0; padding: 22px 18px 30px; }

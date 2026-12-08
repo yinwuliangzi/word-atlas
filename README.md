@@ -14,7 +14,9 @@
 - 右侧 12 区块折叠索引，可逐块阅读
 - 42 项人工检查表 + AI 自检
 - 背单词：随机卡片、翻面看释义/例句/词根，认识 / 不认识
+- 测验：选择题 + 拼写测试，答错的词自动进生词本
 - 生词本：不认识的词自动收藏，支持复习和跳回完整解剖
+- 账号与云同步：用户名/密码登录，生词本跨设备同步
 - 导出 Markdown / 复制 JSON
 - 没有 API key 时进入演示模式，直接看 2 条高质量示例
 
@@ -59,6 +61,27 @@ node server.mjs
 
 支持 DeepSeek、OpenAI、以及兼容 `/chat/completions` 的其他服务。  
 如果服务不支持 `response_format: json_object`，代码会自动去掉该参数重试一次。
+
+生成接口有额度保护：
+
+```env
+GENERATION_PER_IP_HOUR=6
+GENERATION_DAILY_CAP=120
+```
+
+缓存词条不受额度限制。
+
+## 账号与生词本云同步
+
+- 顶部「登录」可以注册 / 登录。
+- 密码用 PBKDF2-SHA256 加盐存储，不保存明文。
+- 登录态使用 HttpOnly Cookie（`wa_session`）。
+- 生词本保存在 `data/accounts.json`，登录后自动同步。
+- 游客仍可使用本地生词本（`localStorage`）。
+- 退出登录会清空本机生词本，重新登录会从服务器恢复。
+
+当前是轻量账号系统：没有邮箱验证、找回密码、第三方登录。  
+部署到 Render/Railway 时，如果要长期保存账号，需要挂持久磁盘；否则容器重启后 `data/accounts.json` 会丢。
 
 ## 当前词表与重生成
 

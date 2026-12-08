@@ -25,6 +25,20 @@ const state = {
     mode: "all",
     scope: "c4",
   },
+  quiz: {
+    questions: [],
+    index: 0,
+    score: 0,
+    answered: false,
+    type: "choice",
+    scope: "c4",
+  },
+  auth: {
+    user: null,
+    tab: "login",
+    syncTimer: null,
+    syncing: false,
+  },
 };
 
 const SECTION_DEFS = [
@@ -165,6 +179,10 @@ function setScope(scopeId) {
   state.featured = state.scopes.find((s) => s.id === scopeId)?.featured || [];
   hideSuggestions();
   renderQuickWords();
+  const studyScope = $("#studyScope");
+  if (studyScope && !studyScope.disabled) studyScope.value = scopeId;
+  const quizScope = $("#quizScope");
+  if (quizScope) quizScope.value = scopeId;
 }
 
 function renderScopes() {
@@ -792,10 +810,11 @@ function loadStars() {
   }
 }
 
-function saveStars(list) {
+function saveStars(list, sync = true) {
   state.stars = list;
   localStorage.setItem("wa:stars", JSON.stringify(list));
   updateWordbookCount();
+  if (sync && state.auth.user) scheduleSync();
 }
 
 function starKey(word, scope) {
@@ -867,6 +886,12 @@ function closeModal(id) {
 
 function renderStudyScopes() {
   const select = $("#studyScope");
+  if (!select) return;
+  select.innerHTML = state.scopes.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+}
+
+function renderQuizScopes() {
+  const select = $("#quizScope");
   if (!select) return;
   select.innerHTML = state.scopes.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
 }
@@ -1024,6 +1049,260 @@ function renderWordbook() {
     </div>`).join("");
 }
 
+
+function mergeStars(a, b) {
+  const out = new Map();
+  for (const item of [...(a || []), ...(b || [])]) {
+    if (!item?.word || !item?.scope) continue;
+    const key = starKey(item.word, item.scope);
+    if (!out.has(key)) out.set(key, item);
+  }
+  return [...out.values()];
+}
+
+function setAuthTab(tab) {
+  state.auth.tab = tab;
+  $$(".account-tab").forEach((b) => b.classList.toggle("active", b.dataset.authTab === tab));
+  $("#authSubmit").textContent = tab === "register" ? "注册并同步" : "登录";
+  $("#authPassword").autocomplete = tab === "register" ? "new-password" : "current-password";
+  $("#authError").textContent = "";
+}
+
+function renderAuthState() {
+  const user = state.auth.user;
+  $("#accountBtn").textContent = user ? user.username : "登录";
+  $("#accountLoggedOut").classList.toggle("hidden", Boolean(user));
+  $("#accountLoggedIn").classList.toggle("hidden", !user);
+  if (user) {
+    $("#accountName").textContent = user.username;
+    $("#accountSyncState").textContent = state.auth.syncing ? "同步中…" : "已同步";
+  }
+}
+
+async function loadMe() {
+  try {
+    const data = await fetchJson("/api/me");
+    if (data.user) {
+      state.auth.user = data.user;
+      const merged = mergeStars(data.stars, state.stars);
+      saveStars(merged, false);
+      renderAuthState();
+      if (merged.length !== (data.stars || []).length) await syncStarsNow();
+    }
+  } catch {
+    // guest mode
+  }
+}
+
+function scheduleSync() {
+  if (!state.auth.user) return;
+  clearTimeout(state.auth.syncTimer);
+  state.auth.syncTimer = setTimeout(() => syncStarsNow(), 700);
+}
+
+async function syncStarsNow() {
+  if (!state.auth.user) return;
+  state.auth.syncing = true;
+  renderAuthState();
+  try {
+    const data = await fetchJson("/api/sync", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ stars: state.stars }),
+    });
+    state.stars = data.stars || state.stars;
+    saveStars(state.stars, false);
+    state.auth.syncing = false;
+    renderAuthState();
+  } catch (error) {
+    state.auth.syncing = false;
+    renderAuthState();
+    toast("生词本同步失败，稍后再试");
+  }
+}
+
+async function submitAuth(event) {
+  event.preventDefault();
+  const username = $("#authUsername").value.trim();
+  const password = $("#authPassword").value;
+  const errorEl = $("#authError");
+  errorEl.textContent = "";
+  if (!username || !password) {
+    errorEl.textContent = "用户名和密码都要填。";
+    return;
+  }
+  const button = $("#authSubmit");
+  button.disabled = true;
+  try {
+    const data = await fetchJson(`/api/auth/${state.auth.tab}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+    state.auth.user = data.user;
+    state.stars = mergeStars(data.stars, state.stars);
+    saveStars(state.stars, false);
+    renderAuthState();
+    await syncStarsNow();
+    closeModal("accountOverlay");
+    toast(state.auth.tab === "register" ? "账号已创建，生词本开始同步" : "已登录，生词本已同步");
+  } catch (error) {
+    errorEl.textContent = error.message || "操作失败，请稍后再试。";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function logout() {
+  try {
+    await fetchJson("/api/auth/logout", { method: "POST" });
+  } catch {
+    // ignore network
+  }
+  state.auth.user = null;
+  state.stars = [];
+  saveStars([], false);
+  renderAuthState();
+  closeModal("accountOverlay");
+  toast("已退出登录，本机生词本已清空；重新登录会从云端恢复");
+}
+
+function openAccount() {
+  openModal("accountOverlay");
+  renderAuthState();
+  setAuthTab(state.auth.user ? "login" : state.auth.tab);
+  if (!state.auth.user) $("#authUsername").focus();
+}
+
+async function openQuiz(type = state.quiz.type || "choice") {
+  openModal("quizOverlay");
+  $("#quizScope").value = state.scope;
+  state.quiz.type = type;
+  $$(".quiz-tab").forEach((b) => b.classList.toggle("active", b.dataset.quizType === type));
+  $("#quizStage").innerHTML = `<div class="study-empty"><strong>正在出题…</strong>从当前范围随机抽题。</div>`;
+  $("#quizActions").innerHTML = "";
+  try {
+    const data = await fetchJson(`/api/quiz?scope=${encodeURIComponent(state.scope)}&type=${encodeURIComponent(type)}&limit=10`);
+    state.quiz = {
+      questions: data.questions || [],
+      index: 0,
+      score: 0,
+      answered: false,
+      type,
+      scope: state.scope,
+    };
+    renderQuiz();
+  } catch (error) {
+    $("#quizStage").innerHTML = `<div class="study-empty"><strong>出题失败</strong>${esc(error.message)}</div>`;
+  }
+}
+
+function starQuestion(q) {
+  const meaning = q.type === "choice" ? q.answer : q.prompt;
+  toggleStar({ word: q.word, scope: q.scope, brief: meaning, meaning }, true);
+}
+
+function answerChoice(index) {
+  const q = state.quiz.questions[state.quiz.index];
+  if (!q || state.quiz.answered) return;
+  state.quiz.answered = true;
+  if (index === q.answerIndex) state.quiz.score += 1;
+  else starQuestion(q);
+  renderQuiz(index);
+}
+
+function answerSpelling(value) {
+  const q = state.quiz.questions[state.quiz.index];
+  if (!q || state.quiz.answered) return;
+  state.quiz.answered = true;
+  const normalized = String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
+  const correct = normalized === q.answer.toLowerCase().replace(/\s+/g, " ");
+  if (correct) state.quiz.score += 1;
+  else starQuestion(q);
+  renderQuiz(null, correct);
+}
+
+function nextQuiz() {
+  state.quiz.index += 1;
+  state.quiz.answered = false;
+  renderQuiz();
+}
+
+function renderQuiz(selectedIndex = null, spellingCorrect = null) {
+  const q = state.quiz.questions[state.quiz.index];
+  const stage = $("#quizStage");
+  const actions = $("#quizActions");
+  const total = state.quiz.questions.length;
+  if (!stage) return;
+  if (!total) {
+    stage.innerHTML = `<div class="study-empty"><strong>没有题目</strong>换一个范围试试。</div>`;
+    actions.innerHTML = "";
+    return;
+  }
+  $("#quizProgressBar").style.width = `${(state.quiz.index / total) * 100}%`;
+  $("#quizProgressText").textContent = `${Math.min(state.quiz.index + 1, total)} / ${total}`;
+  $("#quizScoreText").textContent = `得分 ${state.quiz.score}`;
+
+  if (state.quiz.index >= total) {
+    $("#quizProgressBar").style.width = "100%";
+    stage.innerHTML = `<div class="quiz-result"><strong>${state.quiz.score} / ${total}</strong><p>答错的词已经进了生词本，可以再练一轮。</p></div>`;
+    actions.innerHTML = `
+      <button type="button" class="primary-btn" id="quizAgain">再来一组</button>
+      <button type="button" class="ghost-btn" id="quizBook">查看生词本</button>`;
+    $("#quizAgain")?.addEventListener("click", () => openQuiz(state.quiz.type));
+    $("#quizBook")?.addEventListener("click", () => { closeModal("quizOverlay"); openWordbook(); });
+    return;
+  }
+
+  const answered = state.quiz.answered;
+  if (q.type === "choice") {
+    stage.innerHTML = `
+      <div class="quiz-question">
+        <div class="quiz-kicker">选择正确释义 · ${esc(q.scopeName || "")}</div>
+        <div class="quiz-word">${esc(q.prompt)}</div>
+        <div class="quiz-hint">${esc(q.phon || "")}</div>
+        <div class="quiz-options">
+          ${q.options.map((text, i) => {
+            const cls = answered ? (i === q.answerIndex ? "correct" : i === selectedIndex ? "wrong" : "") : "";
+            return `<button type="button" class="quiz-option ${cls}" data-choice="${i}" ${answered ? "disabled" : ""}>
+              <span class="letter">${String.fromCharCode(65 + i)}</span><span>${esc(text)}</span>
+            </button>`;
+          }).join("")}
+        </div>
+        <div class="quiz-feedback ${answered ? (selectedIndex === q.answerIndex ? "ok" : "bad") : ""}">
+          ${!answered ? "选一个释义。" : selectedIndex === q.answerIndex ? "答对了。" : `答错了。正确答案：${esc(q.answer)}`}
+        </div>
+      </div>`;
+    if (!answered) {
+      $$(".quiz-option", stage).forEach((btn) => btn.addEventListener("click", () => answerChoice(Number(btn.dataset.choice))));
+    }
+    actions.innerHTML = answered ? `<button type="button" class="primary-btn" id="quizNext">下一题</button>` : "";
+    $("#quizNext")?.addEventListener("click", nextQuiz);
+  } else {
+    stage.innerHTML = `
+      <div class="quiz-question">
+        <div class="quiz-kicker">根据释义拼出单词 · ${esc(q.scopeName || "")}</div>
+        <div class="quiz-prompt">${esc(q.prompt)}</div>
+        <div class="quiz-hint">${esc(q.phon || "")} ｜ ${esc((q.pos || []).join(" / "))} ｜ 首字母 ${esc(q.firstLetter)} · ${q.letters} 个字母</div>
+        <form class="quiz-spell-form" id="spellForm">
+          <input id="spellInput" autocomplete="off" spellcheck="false" placeholder="输入单词或词组" ${answered ? "disabled" : ""} value="${answered ? esc(q.answer) : ""}">
+          <button type="submit" class="primary-btn" ${answered ? "disabled" : ""}>检查</button>
+        </form>
+        <div class="quiz-feedback ${answered ? (spellingCorrect ? "ok" : "bad") : ""}">
+          ${!answered ? "输入后按检查。" : spellingCorrect ? "拼对了。" : `拼错了。正确答案：${esc(q.answer)}`}
+        </div>
+      </div>`;
+    if (!answered) {
+      $("#spellForm")?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        answerSpelling($("#spellInput").value);
+      });
+      $("#spellInput")?.focus();
+    }
+    actions.innerHTML = answered ? `<button type="button" class="primary-btn" id="quizNext">下一题</button>` : "";
+    $("#quizNext")?.addEventListener("click", nextQuiz);
+  }
+}
 
 function openMethod() {
   const dialog = $("#methodDialog");
@@ -1217,9 +1496,25 @@ function bindStaticEvents() {
 
   $("#methodBtn").addEventListener("click", openMethod);
   $("#studyBtn").addEventListener("click", () => openStudy("all"));
+  $("#quizBtn").addEventListener("click", () => openQuiz(state.quiz.type || "choice"));
   $("#wordbookBtn").addEventListener("click", openWordbook);
+  $("#accountBtn").addEventListener("click", openAccount);
   $("#closeStudy").addEventListener("click", () => closeModal("studyOverlay"));
+  $("#closeQuiz").addEventListener("click", () => closeModal("quizOverlay"));
   $("#closeWordbook").addEventListener("click", () => closeModal("wordbookOverlay"));
+  $("#closeAccount").addEventListener("click", () => closeModal("accountOverlay"));
+  $("#quizScope").addEventListener("change", (event) => {
+    setScope(event.target.value);
+    openQuiz(state.quiz.type || "choice");
+  });
+  $$(".quiz-tab").forEach((btn) => {
+    btn.addEventListener("click", () => openQuiz(btn.dataset.quizType));
+  });
+  $$(".account-tab").forEach((btn) => {
+    btn.addEventListener("click", () => setAuthTab(btn.dataset.authTab));
+  });
+  $("#authForm").addEventListener("submit", submitAuth);
+  $("#logoutBtn").addEventListener("click", logout);
   $("#studyScope").addEventListener("change", (event) => {
     setScope(event.target.value);
     openStudy("all");
@@ -1263,7 +1558,9 @@ function bindStaticEvents() {
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     if (!$("#studyOverlay").classList.contains("hidden")) closeModal("studyOverlay");
+    else if (!$("#quizOverlay").classList.contains("hidden")) closeModal("quizOverlay");
     else if (!$("#wordbookOverlay").classList.contains("hidden")) closeModal("wordbookOverlay");
+    else if (!$("#accountOverlay").classList.contains("hidden")) closeModal("accountOverlay");
   });
   $("#closeDialog").addEventListener("click", closeMethod);
   $("#methodDialog").addEventListener("click", (event) => {
@@ -1317,10 +1614,13 @@ async function init() {
     $("#scopeCount").textContent = String(state.scopes.length);
     renderScopes();
     renderStudyScopes();
+    renderQuizScopes();
     updateWordbookCount();
+    renderAuthState();
     setScope(state.scopes[0]?.id || "c4");
     updateMode();
     renderHistory();
+    await loadMe();
 
     const params = new URLSearchParams(location.search);
     const seed = params.get("word");

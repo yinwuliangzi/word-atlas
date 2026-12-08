@@ -19,7 +19,9 @@
     <nav class="topnav" aria-label="主导航">
       <a href="#search">检索</a>
       <button type="button" id="studyBtn">背单词</button>
+      <button type="button" id="quizBtn">测验</button>
       <button type="button" id="wordbookBtn">生词本 <span class="nav-count" id="wordbookCount">0</span></button>
+      <button type="button" id="accountBtn">登录</button>
       <button type="button" id="methodBtn">方法</button>
       <span class="mode-pill" id="modePill"><i></i><span>加载中</span></span>
     </nav>
@@ -243,6 +245,66 @@ PORT=8787</code></pre>
         </div>
       </div>
       <div id="wordbookList" class="wordbook-list"></div>
+    </div>
+  </div>
+
+  <div id="quizOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <div class="overlay-shell quiz-shell">
+      <header class="overlay-head">
+        <div>
+          <p class="eyebrow">QUIZ</p>
+          <h2 id="quizTitle">测验</h2>
+        </div>
+        <div class="overlay-head-actions">
+          <select id="quizScope" class="mini-select" aria-label="测验范围"></select>
+          <button type="button" class="icon-btn" id="closeQuiz" aria-label="关闭">×</button>
+        </div>
+      </header>
+      <div class="quiz-tabs">
+        <button type="button" class="quiz-tab active" data-quiz-type="choice">选择题</button>
+        <button type="button" class="quiz-tab" data-quiz-type="spelling">拼写</button>
+      </div>
+      <div class="study-progress"><span id="quizProgressBar"></span></div>
+      <div class="study-meta">
+        <span id="quizProgressText">0 / 0</span>
+        <span id="quizScoreText">得分 0</span>
+      </div>
+      <div id="quizStage" class="quiz-stage"></div>
+      <div id="quizActions" class="study-actions"></div>
+      <p class="study-hint">答错的词会自动加入生词本；选择题和拼写都可以反复练。</p>
+    </div>
+  </div>
+
+  <div id="accountOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+    <div class="overlay-shell account-shell">
+      <header class="overlay-head">
+        <div>
+          <p class="eyebrow">ACCOUNT</p>
+          <h2 id="accountTitle">登录 / 注册</h2>
+        </div>
+        <button type="button" class="icon-btn" id="closeAccount" aria-label="关闭">×</button>
+      </header>
+      <div id="accountLoggedOut">
+        <div class="account-tabs">
+          <button type="button" class="account-tab active" data-auth-tab="login">登录</button>
+          <button type="button" class="account-tab" data-auth-tab="register">注册</button>
+        </div>
+        <form id="authForm" class="account-form">
+          <label class="form-field"><span>用户名</span><input id="authUsername" name="username" autocomplete="username" maxlength="24" placeholder="2–24 个字符"></label>
+          <label class="form-field"><span>密码</span><input id="authPassword" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="至少 6 位"></label>
+          <p class="form-error" id="authError"></p>
+          <button type="submit" class="primary-btn" id="authSubmit">登录</button>
+        </form>
+        <p class="account-note">登录后生词本会保存到服务器，换设备也能同步。游客状态仍可使用本地生词本。</p>
+      </div>
+      <div id="accountLoggedIn" class="hidden">
+        <div class="account-user">
+          <span class="mini-label">当前账号</span>
+          <strong id="accountName"></strong>
+        </div>
+        <p class="account-sync">生词本同步：<span id="accountSyncState">已同步</span></p>
+        <button type="button" class="ghost-btn" id="logoutBtn">退出登录</button>
+      </div>
     </div>
   </div>
 

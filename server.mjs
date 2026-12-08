@@ -2,6 +2,7 @@ import http from "node:http";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
+import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
   systemPrompt,
@@ -25,6 +26,11 @@ const LLM_BASE_URL = (process.env.LLM_BASE_URL || "https://api.deepseek.com").tr
 const LLM_MODEL = (process.env.LLM_MODEL || "deepseek-chat").trim();
 const LLM_TIMEOUT = Number(process.env.LLM_TIMEOUT_MS || 120000);
 const DEMO_MODE = !LLM_API_KEY;
+const ACCOUNTS_FILE = path.join(DATA_DIR, "accounts.json");
+const SESSION_COOKIE = "wa_session";
+const SESSION_DAYS = 30;
+const GENERATION_PER_IP_HOUR = Number(process.env.GENERATION_PER_IP_HOUR || 6);
+const GENERATION_DAILY_CAP = Number(process.env.GENERATION_DAILY_CAP || 120);
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -75,6 +81,10 @@ async function writeJson(file, data) {
 
 const wordsData = await readJson(path.join(DATA_DIR, "words.json"), { scopes: [], words: [] });
 const demoData = await readJson(path.join(DATA_DIR, "demo-entries.json"), {});
+let accounts = await readJson(ACCOUNTS_FILE, { users: [] });
+if (!Array.isArray(accounts.users)) accounts = { users: [] };
+const sessions = new Map();
+let persistQueue = Promise.resolve();
 const scopeIndex = new Map(wordsData.scopes.map((s) => [s.id, s]));
 const wordsByScope = new Map();
 const allByWord = new Map();
@@ -444,6 +454,13 @@ async function handleGenerate(req, res) {
     });
   }
 
+  const budget = generationBudget(req);
+  if (!budget.ok) {
+    return apiError(res, 429, "GENERATION_LIMIT", "今天/这小时的生成额度用完了，缓存词条不受影响。请稍后再试。", {
+      retryAfter: budget.retryAfter,
+    });
+  }
+
   try {
     const payload = await generateEntry(wordInfo, scopeInfo);
     await writeCache(scopeInfo.id, word, payload);
@@ -543,6 +560,277 @@ async function handleCards(req, res) {
   return json(res, 200, { cards });
 }
 
+function clientIp(req) {
+  return String(req.headers["cf-connecting-ip"] || req.headers["x-forwarded-for"] || req.socket.remoteAddress || "local").split(",")[0].trim();
+}
+
+const authAttempts = new Map();
+const generationAttempts = new Map();
+let generationDay = new Date().toISOString().slice(0, 10);
+let generationDayCount = 0;
+
+function takeRate(map, key, limit, windowMs) {
+  const now = Date.now();
+  const arr = (map.get(key) || []).filter((t) => now - t < windowMs);
+  if (arr.length >= limit) {
+    map.set(key, arr);
+    return { ok: false, retryAfter: Math.ceil((windowMs - (now - arr[0])) / 1000) };
+  }
+  arr.push(now);
+  map.set(key, arr);
+  return { ok: true, retryAfter: 0 };
+}
+
+function generationBudget(req) {
+  const ip = clientIp(req);
+  const hourly = takeRate(generationAttempts, ip, GENERATION_PER_IP_HOUR, 60 * 60 * 1000);
+  if (!hourly.ok) return hourly;
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== generationDay) {
+    generationDay = today;
+    generationDayCount = 0;
+  }
+  if (generationDayCount >= GENERATION_DAILY_CAP) {
+    return { ok: false, retryAfter: 3600 };
+  }
+  generationDayCount += 1;
+  return { ok: true, retryAfter: 0 };
+}
+
+function parseCookies(req) {
+  const raw = req.headers.cookie || "";
+  const out = {};
+  for (const part of raw.split(";")) {
+    const [k, ...rest] = part.trim().split("=");
+    if (k) out[k] = decodeURIComponent(rest.join("="));
+  }
+  return out;
+}
+
+function hashPassword(password, salt) {
+  return crypto.pbkdf2Sync(password, salt, 120000, 32, "sha256").toString("hex");
+}
+
+function publicUser(user) {
+  return { id: user.id, username: user.username, createdAt: user.createdAt };
+}
+
+function createSession(userId) {
+  const token = crypto.randomBytes(32).toString("hex");
+  sessions.set(token, { userId, expiresAt: Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000 });
+  return token;
+}
+
+function setSessionCookie(req, res, token) {
+  const secure = req.headers["x-forwarded-proto"] === "https" || process.env.COOKIE_SECURE === "1";
+  res.setHeader("Set-Cookie", `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; Path=/; Max-Age=${SESSION_DAYS * 24 * 60 * 60}; SameSite=Lax${secure ? "; Secure" : ""}`);
+}
+
+function clearSessionCookie(res) {
+  res.setHeader("Set-Cookie", `${SESSION_COOKIE}=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax`);
+}
+
+function authUser(req) {
+  const token = parseCookies(req)[SESSION_COOKIE];
+  if (!token) return null;
+  const session = sessions.get(token);
+  if (!session) return null;
+  if (session.expiresAt < Date.now()) {
+    sessions.delete(token);
+    return null;
+  }
+  return accounts.users.find((u) => u.id === session.userId) || null;
+}
+
+function persistAccounts() {
+  persistQueue = persistQueue
+    .then(async () => {
+      await fsp.mkdir(DATA_DIR, { recursive: true });
+      const tmp = ACCOUNTS_FILE + ".tmp";
+      await fsp.writeFile(tmp, JSON.stringify(accounts, null, 2), "utf8");
+      await fsp.rename(tmp, ACCOUNTS_FILE);
+    })
+    .catch((error) => console.error("[accounts] persist failed", error));
+  return persistQueue;
+}
+
+async function handleRegister(req, res) {
+  const ip = clientIp(req);
+  if (!takeRate(authAttempts, ip, 20, 15 * 60 * 1000).ok) {
+    return apiError(res, 429, "AUTH_RATE", "操作太频繁，请稍后再试。");
+  }
+  let body;
+  try {
+    body = await readBody(req);
+  } catch (error) {
+    return apiError(res, 400, "BAD_BODY", error.message);
+  }
+  const username = String(body.username || "").trim();
+  const password = String(body.password || "");
+  if (!/^[\p{L}\p{N}_-]{2,24}$/u.test(username)) {
+    return apiError(res, 400, "BAD_USERNAME", "用户名需为 2–24 个字母、数字、下划线或中文。");
+  }
+  if (password.length < 6 || password.length > 128) {
+    return apiError(res, 400, "BAD_PASSWORD", "密码至少 6 位。");
+  }
+  if (accounts.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+    return apiError(res, 409, "USER_EXISTS", "这个用户名已经被注册。");
+  }
+  const salt = crypto.randomBytes(16).toString("hex");
+  const user = {
+    id: crypto.randomUUID(),
+    username,
+    salt,
+    passwordHash: hashPassword(password, salt),
+    stars: [],
+    createdAt: new Date().toISOString(),
+  };
+  accounts.users.push(user);
+  await persistAccounts();
+  const token = createSession(user.id);
+  setSessionCookie(req, res, token);
+  return json(res, 200, { user: publicUser(user), stars: [] });
+}
+
+async function handleLogin(req, res) {
+  const ip = clientIp(req);
+  if (!takeRate(authAttempts, ip, 20, 15 * 60 * 1000).ok) {
+    return apiError(res, 429, "AUTH_RATE", "操作太频繁，请稍后再试。");
+  }
+  let body;
+  try {
+    body = await readBody(req);
+  } catch (error) {
+    return apiError(res, 400, "BAD_BODY", error.message);
+  }
+  const username = String(body.username || "").trim();
+  const password = String(body.password || "");
+  const user = accounts.users.find((u) => u.username.toLowerCase() === username.toLowerCase());
+  if (!user) return apiError(res, 401, "LOGIN_FAILED", "用户名或密码不对。");
+  const actual = Buffer.from(hashPassword(password, user.salt), "hex");
+  const expected = Buffer.from(user.passwordHash, "hex");
+  if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) {
+    return apiError(res, 401, "LOGIN_FAILED", "用户名或密码不对。");
+  }
+  const token = createSession(user.id);
+  setSessionCookie(req, res, token);
+  return json(res, 200, { user: publicUser(user), stars: user.stars || [] });
+}
+
+async function handleLogout(req, res) {
+  const token = parseCookies(req)[SESSION_COOKIE];
+  if (token) sessions.delete(token);
+  clearSessionCookie(res);
+  return json(res, 200, { ok: true });
+}
+
+function handleMe(req, res) {
+  const user = authUser(req);
+  if (!user) return json(res, 200, { user: null, stars: [] });
+  return json(res, 200, { user: publicUser(user), stars: user.stars || [] });
+}
+
+function handleSyncGet(req, res) {
+  const user = authUser(req);
+  if (!user) return apiError(res, 401, "LOGIN_REQUIRED", "请先登录。");
+  return json(res, 200, { stars: user.stars || [] });
+}
+
+async function handleSyncPut(req, res) {
+  const user = authUser(req);
+  if (!user) return apiError(res, 401, "LOGIN_REQUIRED", "请先登录。");
+  let body;
+  try {
+    body = await readBody(req);
+  } catch (error) {
+    return apiError(res, 400, "BAD_BODY", error.message);
+  }
+  const stars = [];
+  const seen = new Set();
+  for (const item of (Array.isArray(body.stars) ? body.stars : []).slice(0, 500)) {
+    const word = normalizeWord(item?.word);
+    const scope = String(item?.scope || "").trim();
+    if (!word || !scope) continue;
+    const key = `${scope}::${word}`;
+    if (seen.has(key)) continue;
+    const info = getWordInfo(word, scope);
+    if (!info) continue;
+    seen.add(key);
+    stars.push({
+      word: info.word,
+      scope,
+      brief: info.brief || info.meaning || "",
+      meaning: info.meaning || info.brief || "",
+      ts: Number(item.ts) || Date.now(),
+    });
+  }
+  user.stars = stars;
+  await persistAccounts();
+  return json(res, 200, { stars });
+}
+
+function shuffledCopy(list) {
+  const arr = list.slice();
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function makeChoiceQuestion(correct, pool) {
+  const options = [correct.meaning];
+  const seen = new Set([correct.meaning]);
+  const distractors = shuffledCopy(pool.filter((w) => w.word !== correct.word && w.meaning && w.meaning !== correct.meaning));
+  for (const item of distractors) {
+    if (options.length >= 4) break;
+    if (seen.has(item.meaning)) continue;
+    seen.add(item.meaning);
+    options.push(item.meaning);
+  }
+  while (options.length < 4) options.push("无");
+  const shuffled = shuffledCopy(options);
+  return {
+    type: "choice",
+    word: correct.word,
+    scope: correct.scope,
+    scopeName: getScope(correct.scope)?.name || correct.scope,
+    prompt: correct.word,
+    phon: correct.phon || "",
+    pos: correct.pos || [],
+    options: shuffled,
+    answerIndex: shuffled.indexOf(correct.meaning),
+    answer: correct.meaning,
+  };
+}
+
+function makeSpellingQuestion(correct) {
+  return {
+    type: "spelling",
+    word: correct.word,
+    scope: correct.scope,
+    scopeName: getScope(correct.scope)?.name || correct.scope,
+    prompt: correct.meaning || correct.brief || "无",
+    phon: correct.phon || "",
+    pos: correct.pos || [],
+    answer: correct.word,
+    firstLetter: correct.word.slice(0, 1),
+    letters: correct.word.replace(/[^a-zA-Z]/g, "").length,
+  };
+}
+
+function handleQuiz(res, url) {
+  const scopeId = String(url.searchParams.get("scope") || "c4").trim();
+  if (!getScope(scopeId)) return apiError(res, 400, "SCOPE_REQUIRED", "请选择一个有效范围");
+  const type = url.searchParams.get("type") === "spelling" ? "spelling" : "choice";
+  const limit = Math.max(1, Math.min(20, Number(url.searchParams.get("limit") || 10)));
+  const pool = scopeWords(scopeId).filter((w) => w.meaning);
+  if (!pool.length) return json(res, 200, { scope: scopeId, type, questions: [] });
+  const picked = shuffledCopy(pool).slice(0, Math.min(limit, pool.length));
+  const questions = picked.map((item) => type === "spelling" ? makeSpellingQuestion(item) : makeChoiceQuestion(item, pool));
+  return json(res, 200, { scope: scopeId, scopeName: getScope(scopeId).name, type, questions });
+}
+
 async function serveStatic(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   let pathname = decodeURIComponent(url.pathname);
@@ -591,6 +879,27 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "POST" && url.pathname === "/api/cards") {
       return await handleCards(req, res);
+    }
+    if (req.method === "GET" && url.pathname === "/api/quiz") {
+      return handleQuiz(res, url);
+    }
+    if (req.method === "POST" && url.pathname === "/api/auth/register") {
+      return await handleRegister(req, res);
+    }
+    if (req.method === "POST" && url.pathname === "/api/auth/login") {
+      return await handleLogin(req, res);
+    }
+    if (req.method === "POST" && url.pathname === "/api/auth/logout") {
+      return await handleLogout(req, res);
+    }
+    if (req.method === "GET" && url.pathname === "/api/me") {
+      return handleMe(req, res);
+    }
+    if (req.method === "GET" && url.pathname === "/api/sync") {
+      return handleSyncGet(req, res);
+    }
+    if (req.method === "PUT" && url.pathname === "/api/sync") {
+      return await handleSyncPut(req, res);
     }
     if (req.method === "POST" && url.pathname === "/api/generate") {
       return await handleGenerate(req, res);
