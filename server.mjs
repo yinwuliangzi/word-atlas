@@ -593,6 +593,31 @@ async function handleCards(req, res) {
   return json(res, 200, { cards });
 }
 
+async function handleLookup(res, url) {
+  const word = normalizeWord(url.searchParams.get("word") || "");
+  const scopeId = String(url.searchParams.get("scope") || "").trim();
+  if (!word) return apiError(res, 400, "WORD_REQUIRED", "请输入一个单词");
+  const candidates = allByWord.get(word) || [];
+  if (!candidates.length) {
+    return apiError(res, 400, "OUT_OF_SCOPE", `“${word}” 不在当前词表中`, {
+      suggestions: suggestionsFor(word, scopeId || "c4", 8).map((w) => w.word),
+    });
+  }
+  const info = scopeId ? candidates.find((w) => w.scope === scopeId) : (candidates.find((w) => w.scope === "c4") || candidates[0]);
+  if (!info) {
+    const other = candidates[0];
+    return apiError(res, 400, "SCOPE_MISMATCH", `“${word}” 属于「${getScope(other.scope)?.name || other.scope}」，不属于当前范围`, {
+      correctScope: other.scope,
+    });
+  }
+  const cached = await readCache(info.scope, word);
+  return json(res, 200, {
+    card: toCard(info),
+    hasFull: Boolean(cached),
+    full: cached?.entry || null,
+  });
+}
+
 function clientIp(req) {
   return String(req.headers["cf-connecting-ip"] || req.headers["x-forwarded-for"] || req.socket.remoteAddress || "local").split(",")[0].trim();
 }
@@ -917,6 +942,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "POST" && url.pathname === "/api/cards") {
       return await handleCards(req, res);
+    }
+    if (req.method === "GET" && url.pathname === "/api/lookup") {
+      return await handleLookup(res, url);
     }
     if (req.method === "GET" && url.pathname === "/api/quiz") {
       return handleQuiz(res, url);

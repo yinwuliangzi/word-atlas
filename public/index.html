@@ -65,6 +65,11 @@
           <span class="quick-label">最近</span>
           <div class="quick-words" id="historyWords"></div>
         </div>
+        <div class="search-mode" id="searchMode">
+          <span>模式</span>
+          <button type="button" data-search-mode="basic" class="active">基础卡片</button>
+          <button type="button" data-search-mode="full">完整解剖</button>
+        </div>
         <p class="mode-note" id="modeNote">正在读取词表…</p>
       </div>
 
@@ -135,6 +140,24 @@
         </aside>
         <div class="entry-sections" id="entrySections"></div>
       </div>
+    </section>
+
+    <section id="staticResult" class="static-result hidden">
+      <div class="result-top">
+        <div class="word-block">
+          <p class="eyebrow" id="staticKicker">STATIC CARD</p>
+          <div class="word-line">
+            <h2 id="staticWord">—</h2>
+            <span class="ipa" id="staticIpa"></span>
+          </div>
+          <p class="core-meaning" id="staticMeaning"></p>
+        </div>
+        <div class="result-side">
+          <div class="result-badges" id="staticBadges"></div>
+          <button type="button" class="star-result" id="staticStar">☆ 加入生词本</button>
+        </div>
+      </div>
+      <div id="staticBody" class="static-body"></div>
     </section>
 
     <section id="emptyState" class="empty-state">

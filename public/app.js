@@ -10,6 +10,8 @@ const state = {
   total: 0,
   scope: "c4",
   entry: null,
+  currentCard: null,
+  searchMode: localStorage.getItem("wa:searchMode") || "basic",
   loading: false,
   loadingTimer: null,
   observer: null,
@@ -311,6 +313,7 @@ function setLoading(word) {
   state.loading = true;
   $("#loading").classList.remove("hidden");
   $("#result").classList.add("hidden");
+  $("#staticResult").classList.add("hidden");
   $("#errorPanel").classList.add("hidden");
   $("#emptyState").classList.add("hidden");
   $("#generateBtn").disabled = true;
@@ -359,6 +362,7 @@ function finishLoading(success) {
 function showError(error) {
   finishLoading(false);
   $("#result").classList.add("hidden");
+  $("#staticResult").classList.add("hidden");
   $("#emptyState").classList.add("hidden");
   $("#errorPanel").classList.remove("hidden");
   const data = error.data?.error || {};
@@ -421,10 +425,12 @@ function renderEntry(payload) {
   const meta = payload.meta || {};
   state.entry = entry;
   state.meta = meta;
+  state.currentCard = null;
 
   $("#emptyState").classList.add("hidden");
   $("#errorPanel").classList.add("hidden");
   $("#result").classList.remove("hidden");
+  $("#staticResult").classList.add("hidden");
 
   const scopeName = state.scopes.find((s) => s.id === state.scope)?.name || state.scope;
   $("#entryKicker").textContent = `ENTRY / ${scopeName.toUpperCase()} · ${meta.demo ? "DEMO" : "AI DRAFT"}${payload.cached ? " · CACHED" : ""}`;
@@ -862,6 +868,13 @@ function toggleStar(item, silent = false) {
 }
 
 function syncStarButtons() {
+  const staticBtn = $("#staticStar");
+  const card = state.currentCard;
+  if (staticBtn && card) {
+    const on = isStarred(card.word, card.scope);
+    staticBtn.textContent = on ? "★ 已在生词本" : "☆ 加入生词本";
+    staticBtn.classList.toggle("is-starred", on);
+  }
   const entry = state.entry;
   const btn = $("#starResult");
   if (!btn || !entry) return;
@@ -1548,11 +1561,107 @@ function entryToMarkdown(entry) {
   return lines.join("\n");
 }
 
+function setSearchMode(mode) {
+  state.searchMode = mode === "full" ? "full" : "basic";
+  localStorage.setItem("wa:searchMode", state.searchMode);
+  $$("#searchMode [data-search-mode]").forEach((b) => b.classList.toggle("active", b.dataset.searchMode === state.searchMode));
+  const label = $("#generateBtn span");
+  if (label) label.textContent = state.searchMode === "full" ? "开始解剖" : "查看词条";
+}
+
+function renderStaticEntry(payload) {
+  const card = payload.card;
+  state.currentCard = card;
+  state.entry = null;
+  if (state.scope !== card.scope) setScope(card.scope);
+  state.scope = card.scope;
+  $("#scopeSelect").value = card.scope;
+  $("#emptyState").classList.add("hidden");
+  $("#errorPanel").classList.add("hidden");
+  $("#result").classList.add("hidden");
+  $("#loading").classList.add("hidden");
+  $("#staticResult").classList.remove("hidden");
+  $("#staticKicker").textContent = `STATIC CARD · ${card.scopeName || card.scope}`;
+  $("#staticWord").textContent = card.word;
+  $("#staticIpa").textContent = card.phon || "—";
+  $("#staticMeaning").textContent = card.meaning || card.brief || "无";
+  $("#staticBadges").innerHTML = [
+    ...(card.pos || []).map((p) => badge(p)),
+    card.topic ? badge(card.topic, "green") : "",
+    payload.hasFull ? badge("已有完整解剖", "accent") : badge("基础卡", "gold"),
+  ].join("");
+  $("#staticBody").innerHTML = `
+    <div class="static-grid">
+      <div class="static-cell"><span class="mini-label">音标</span><strong>${esc(card.phon || "—")}</strong></div>
+      <div class="static-cell"><span class="mini-label">词性</span><strong>${esc((card.pos || []).join(" / ") || "无")}</strong></div>
+      <div class="static-cell"><span class="mini-label">范围</span><strong>${esc(card.scopeName || card.scope)}</strong></div>
+    </div>
+    ${card.en ? `<div class="static-example"><span class="mini-label">例句</span><p>${esc(card.en)}${card.zh ? `<em>${esc(card.zh)}</em>` : ""}</p></div>` : ""}
+    <div class="static-grid">
+      <div class="static-cell"><span class="mini-label">词根</span><strong>${esc(card.root || "无")}</strong></div>
+      <div class="static-cell"><span class="mini-label">同义</span><strong>${esc(card.syn || "无")}</strong></div>
+      <div class="static-cell"><span class="mini-label">主题</span><strong>${esc(card.topic || "无")}</strong></div>
+    </div>
+    <div class="static-note"><strong>这是预置词汇卡，不调用模型。</strong><br>5,829 条四级词/词组都已带释义；音标、例句、词根、同义和主题有就一并预置，没有的留空。背单词、测验、生词本都能直接用。完整 12 层解剖需要 AI 生成，第一次约 2–3 分钟。</div>
+    <div class="static-actions">
+      <button type="button" class="primary-btn" id="staticFull">${payload.hasFull ? "打开完整解剖" : "生成完整解剖"}</button>
+      <button type="button" class="ghost-btn" id="staticStudy">顺序背词</button>
+      <button type="button" class="ghost-btn" id="staticQuiz">测验这个词</button>
+    </div>`;
+  $("#staticStar").textContent = isStarred(card.word, card.scope) ? "★ 已在生词本" : "☆ 加入生词本";
+  $("#staticStar").classList.toggle("is-starred", isStarred(card.word, card.scope));
+  $("#staticStar").onclick = () => {
+    toggleStar(card);
+    $("#staticStar").textContent = isStarred(card.word, card.scope) ? "★ 已在生词本" : "☆ 加入生词本";
+    $("#staticStar").classList.toggle("is-starred", isStarred(card.word, card.scope));
+  };
+  $("#staticFull")?.addEventListener("click", () => {
+    setSearchMode("full");
+    generate(card.word, { scope: card.scope });
+  });
+  $("#staticStudy")?.addEventListener("click", () => {
+    setScope(card.scope);
+    openStudy("seq");
+  });
+  $("#staticQuiz")?.addEventListener("click", () => {
+    setScope(card.scope);
+    openQuiz("choice");
+  });
+  history.replaceState(null, "", `?word=${encodeURIComponent(card.word)}&scope=${encodeURIComponent(card.scope)}`);
+  document.title = `${card.word} · 词源解剖室`;
+  $("#staticResult").scrollIntoView({ behavior: "auto", block: "start" });
+}
+
+async function showBasic(word, opts = {}) {
+  if (state.loading) return;
+  const normalized = String(word || "").trim().toLowerCase();
+  if (!normalized) return;
+  if (opts.scope) setScope(opts.scope);
+  $("#wordInput").value = normalized;
+  hideSuggestions();
+  try {
+    const payload = await fetchJson(`/api/lookup?word=${encodeURIComponent(normalized)}&scope=${encodeURIComponent(state.scope)}`);
+    renderStaticEntry(payload);
+  } catch (error) {
+    if (error.status === 404) {
+      showError({ data: { error: { code: "OUT_OF_SCOPE", suggestions: [] } }, message: error.message });
+    } else {
+      showError(error);
+    }
+  }
+}
+
+function searchWord(word, opts = {}) {
+  if (state.searchMode === "basic" && !opts.full) return showBasic(word, opts);
+  return generate(word, opts);
+}
+
 async function generate(word, opts = {}) {
   if (state.loading) return;
   const normalized = String(word || "").trim().toLowerCase();
   if (!normalized) return;
   if (opts.scope) setScope(opts.scope);
+  $("#staticResult").classList.add("hidden");
   $("#wordInput").value = normalized;
   hideSuggestions();
   setLoading(normalized);
@@ -1581,7 +1690,7 @@ function selectSuggestion(index) {
   if (!item) return;
   $("#wordInput").value = item.word;
   hideSuggestions();
-  generate(item.word, { scope: item.scope });
+  searchWord(item.word, { scope: item.scope });
 }
 
 function moveSuggestion(delta) {
@@ -1602,11 +1711,14 @@ function bindStaticEvents() {
       $("#wordInput").animate?.([{ transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(0)" }], { duration: 180 });
       return;
     }
-    generate(word);
+    searchWord(word);
   });
 
   $("#scopeSelect").addEventListener("change", (event) => {
     setScope(event.target.value);
+  });
+  $$("#searchMode [data-search-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => setSearchMode(btn.dataset.searchMode));
   });
 
   $("#wordInput").addEventListener("input", scheduleSearch);
@@ -1647,7 +1759,7 @@ function bindStaticEvents() {
     if (!btn) return;
     setScope(btn.dataset.scope);
     $("#wordInput").value = btn.dataset.word;
-    generate(btn.dataset.word);
+    searchWord(btn.dataset.word);
   });
 
   $("#historyWords").addEventListener("click", (event) => {
@@ -1655,7 +1767,7 @@ function bindStaticEvents() {
     if (!btn) return;
     setScope(btn.dataset.scope);
     $("#wordInput").value = btn.dataset.word;
-    generate(btn.dataset.word);
+    searchWord(btn.dataset.word);
   });
 
   $("#errorActions").addEventListener("click", (event) => {
@@ -1663,13 +1775,13 @@ function bindStaticEvents() {
     if (!btn) return;
     if (btn.dataset.suggestWord) {
       $("#wordInput").value = btn.dataset.suggestWord;
-      generate(btn.dataset.suggestWord);
+      searchWord(btn.dataset.suggestWord);
     } else if (btn.dataset.demoWord) {
       $("#wordInput").value = btn.dataset.demoWord;
-      generate(btn.dataset.demoWord);
+      searchWord(btn.dataset.demoWord);
     } else if (btn.dataset.switchScope) {
       setScope(btn.dataset.switchScope);
-      generate($("#wordInput").value.trim().toLowerCase(), { scope: btn.dataset.switchScope });
+      searchWord($("#wordInput").value.trim().toLowerCase(), { scope: btn.dataset.switchScope });
     } else if (btn.dataset.openMethod) {
       openMethod();
     }
@@ -1755,7 +1867,7 @@ function bindStaticEvents() {
     if (event.target.closest("[data-demo-word]")) {
       const word = event.target.closest("[data-demo-word]").dataset.demoWord;
       $("#wordInput").value = word;
-      generate(word);
+      searchWord(word);
     }
   });
 
@@ -1801,6 +1913,7 @@ async function init() {
     renderQuizScopes();
     updateWordbookCount();
     renderAuthState();
+    setSearchMode(state.searchMode);
     setScope(state.scopes[0]?.id || "c4");
     updateMode();
     renderHistory();
@@ -1812,7 +1925,7 @@ async function init() {
     if (seed) {
       if (seedScope) setScope(seedScope);
       $("#wordInput").value = seed;
-      await generate(seed, { scope: state.scope });
+      await searchWord(seed, { scope: state.scope });
     }
   } catch (error) {
     $("#emptyState").classList.add("hidden");

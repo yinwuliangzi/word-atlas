@@ -73,7 +73,11 @@ def parse_pdf(path: Path) -> list[dict]:
             meaning = meaning.strip()
             if not meaning:
                 continue
-            if re.search(r"共\s*\d+\s*词|第\s*\d+\s*页", meaning):
+            # The last item on each page picks up the PDF footer:
+            # "锵锵锵 ... 的词表 ... 共 768 词 1/39 页 ..." — trim it instead
+            # of dropping the meaning.
+            meaning = re.split(r"锵锵锵|的词表|·未学习|共\s*\d+\s*词|第\s*\d+\s*页", meaning)[0].strip()
+            if not meaning:
                 continue
             meanings[num] = meaning
     result = []
