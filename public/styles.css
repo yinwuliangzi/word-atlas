@@ -1181,6 +1181,7 @@ body.modal-open { overflow: hidden; }
   .topbar { padding: 14px 16px; }
   .topnav { gap: 12px; }
   .topnav a { display: none; }
+  .topnav a[href="/exam"] { display: inline; }
   .brand-text strong { font-size: 10px; }
   .brand-text small { font-size: 11px; }
   .hero { padding: 54px 0 42px; }
