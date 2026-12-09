@@ -543,6 +543,37 @@ async function handleStudy(res, url) {
   });
 }
 
+async function handleStudySeq(res, url) {
+  const scopeId = String(url.searchParams.get("scope") || "c4").trim();
+  if (!getScope(scopeId)) return apiError(res, 400, "SCOPE_REQUIRED", "请选择一个有效范围");
+  const offset = Math.max(0, Number(url.searchParams.get("offset") || 0));
+  const limit = Math.max(1, Math.min(200, Number(url.searchParams.get("limit") || 50)));
+  const pool = scopeWords(scopeId);
+  let cards;
+  if (url.searchParams.get("order") === "rev") {
+    const end = Math.max(0, pool.length - offset);
+    const start = Math.max(0, end - limit);
+    cards = pool.slice(start, end).reverse();
+    return json(res, 200, {
+      scope: scopeId,
+      scopeName: getScope(scopeId).name,
+      total: pool.length,
+      offset,
+      cards: cards.map(toCard),
+      done: start <= 0,
+    });
+  }
+  const end = Math.min(offset + limit, pool.length);
+  return json(res, 200, {
+    scope: scopeId,
+    scopeName: getScope(scopeId).name,
+    total: pool.length,
+    offset,
+    cards: pool.slice(offset, end).map(toCard),
+    done: end >= pool.length,
+  });
+}
+
 async function handleCards(req, res) {
   let body;
   try {
@@ -880,6 +911,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && url.pathname === "/api/study") {
       return await handleStudy(res, url);
+    }
+    if (req.method === "GET" && url.pathname === "/api/study/seq") {
+      return await handleStudySeq(res, url);
     }
     if (req.method === "POST" && url.pathname === "/api/cards") {
       return await handleCards(req, res);

@@ -945,6 +945,44 @@ body.modal-open { overflow: hidden; }
   text-align: center;
 }
 .study-card:hover { background-color: #f8f2e6; }
+.study-tabs { display: flex; gap: 4px; margin-top: 20px; flex-wrap: wrap; }
+.study-tab {
+  border: 1px solid var(--line);
+  background: transparent;
+  padding: 7px 11px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 9px;
+}
+.study-tab.active { border-color: var(--ink); background: var(--ink); color: var(--paper-2); }
+.study-bookmark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  background: rgba(251, 247, 237, 0.6);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+}
+.study-bookmark.hidden { display: none; }
+.study-bookmark strong { color: var(--ink); font-weight: 600; }
+.study-bookmark .bm-actions { display: flex; gap: 6px; }
+.study-bookmark button {
+  border: 1px solid var(--line);
+  background: transparent;
+  padding: 4px 8px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 8px;
+}
+.study-bookmark button:hover { border-color: var(--accent); color: var(--accent); }
 .study-word { font-family: var(--serif); font-size: clamp(58px, 9vw, 96px); font-weight: 400; letter-spacing: -0.055em; line-height: 1; }
 .study-scope { margin-top: 8px; color: var(--faint); font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; }
 .study-prompt { margin-top: 40px; color: var(--faint); font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; }

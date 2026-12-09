@@ -210,21 +210,27 @@ PORT=8787</code></pre>
       <header class="overlay-head">
         <div>
           <p class="eyebrow">FLASHCARDS</p>
-          <h2 id="studyTitle">背单词</h2>
+          <h2 id="studyTitle">顺序背词</h2>
         </div>
         <div class="overlay-head-actions">
           <select id="studyScope" class="mini-select" aria-label="背单词范围"></select>
           <button type="button" class="icon-btn" id="closeStudy" aria-label="关闭">×</button>
         </div>
       </header>
+      <div class="study-tabs">
+        <button type="button" class="study-tab active" data-study-mode="seq">顺序背诵</button>
+        <button type="button" class="study-tab" data-study-mode="random">随机复习</button>
+        <button type="button" class="study-tab" data-study-mode="wrong">只背错词</button>
+      </div>
+      <div id="studyBookmarkBar" class="study-bookmark"></div>
       <div class="study-progress"><span id="studyProgressBar"></span></div>
       <div class="study-meta">
         <span id="studyProgressText">0 / 0</span>
-        <span id="studyKnownText">认识 0</span>
+        <span id="studyKnownText">已认识 0</span>
       </div>
       <div id="studyStage" class="study-stage"></div>
       <div class="study-actions" id="studyActions"></div>
-      <p class="study-hint">点击卡片翻面；不认识的词会自动加入生词本。</p>
+      <p class="study-hint">顺序背诵按词表原顺序走，进度会自动保存；不认识的词会自动加入生词本。</p>
     </div>
   </div>
 

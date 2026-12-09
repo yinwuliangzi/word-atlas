@@ -24,6 +24,14 @@ const state = {
     known: new Set(),
     mode: "all",
     scope: "c4",
+    reversed: false,
+    bookmarked: false,
+    seq: {
+      offset: 0,
+      total: 0,
+      loadedEnd: 0,
+      loading: false,
+    },
   },
   quiz: {
     questions: [],
@@ -896,20 +904,85 @@ function renderQuizScopes() {
   select.innerHTML = state.scopes.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
 }
 
-async function openStudy(mode = "all") {
-  const reviewMode = mode === "stars";
+const SEQ_PAGE = 50;
+
+function seqKey(scope) {
+  return scope === "wrong" ? "wa:seq:wrong" : `wa:seq:${scope}`;
+}
+
+function loadSeq(scope) {
+  try {
+    return JSON.parse(localStorage.getItem(seqKey(scope)) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveSeq(scope, data) {
+  localStorage.setItem(seqKey(scope), JSON.stringify(data));
+}
+
+function setStudyTab(mode) {
+  $$(".study-tab").forEach((b) => b.classList.toggle("active", b.dataset.studyMode === mode));
+}
+
+async function openStudy(mode = "seq") {
+  if (mode === "all") mode = "seq";
+  if (mode === "stars") mode = "wrong";
+  const reviewMode = mode === "wrong";
   let cards = [];
   openModal("studyOverlay");
-  $("#studyTitle").textContent = reviewMode ? "复习生词本" : "背单词";
+  setStudyTab(mode);
+  $("#studyTitle").textContent = mode === "seq" ? "顺序背词" : mode === "random" ? "随机复习" : "只背错词";
   $("#studyStage").innerHTML = `<div class="study-empty"><strong>正在取词…</strong>马上开始。</div>`;
   $("#studyActions").innerHTML = "";
-  $("#studyScope").disabled = reviewMode;
+  $("#studyScope").disabled = mode === "wrong";
   $("#studyScope").value = state.scope;
+  $("#studyBookmarkBar").classList.add("hidden");
 
   try {
-    if (reviewMode) {
+    if (mode === "seq") {
+      const saved = loadSeq(state.scope);
+      const offset = Number(saved.offset) || 0;
+      const total = Number(saved.total) || 0;
+      const rev = Boolean(saved.reversed);
+      if (rev && total && offset >= total) {
+        state.study = { deck: [], index: 0, revealed: false, known: new Set(), mode, scope: state.scope, reversed: rev, bookmarked: Boolean(saved.bookmarked), seq: { offset, total, loadedEnd: offset, loading: false } };
+        renderSeqDone(true);
+        return;
+      }
+      const orderParam = rev ? "&order=rev" : "";
+      const data = await fetchJson(`/api/study/seq?scope=${encodeURIComponent(state.scope)}&offset=${offset}&limit=${SEQ_PAGE}${orderParam}`);
+      cards = data.cards || [];
+      const seqTotal = data.total || cards.length;
+      saveSeq(state.scope, { ...saved, total: seqTotal });
+      state.study = {
+        deck: cards,
+        index: 0,
+        revealed: false,
+        known: new Set(),
+        mode,
+        scope: state.scope,
+        reversed: rev,
+        bookmarked: Boolean(saved.bookmarked),
+        seq: {
+          offset: Number(data.offset || offset),
+          total: seqTotal,
+          loadedEnd: Number(data.offset || offset) + cards.length,
+          loading: false,
+        },
+      };
+      if (rev && data.done && cards.length === 0) {
+        renderSeqDone(true);
+        return;
+      }
+    } else if (mode === "random") {
+      const data = await fetchJson(`/api/study?scope=${encodeURIComponent(state.scope)}&limit=40`);
+      cards = data.cards || [];
+      state.study = { deck: cards, index: 0, revealed: false, known: new Set(), mode, scope: state.scope, reversed: false, bookmarked: false, seq: { offset: 0, total: 0, loadedEnd: 0, loading: false } };
+    } else {
       if (!state.stars.length) {
-        $("#studyStage").innerHTML = `<div class="study-empty"><strong>生词本还是空的</strong>在背单词时点“不认识”，或从词条页加入生词本。</div>`;
+        $("#studyStage").innerHTML = `<div class="study-empty"><strong>错词本还是空的</strong>测验答错或背单词点“不认识”的词会出现在这里。</div>`;
         return;
       }
       const data = await fetchJson("/api/cards", {
@@ -917,25 +990,106 @@ async function openStudy(mode = "all") {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ items: state.stars }),
       });
-      cards = data.cards || [];
-    } else {
-      const data = await fetchJson(`/api/study?scope=${encodeURIComponent(state.scope)}&limit=40`);
-      cards = data.cards || [];
+      cards = shuffledCopyClient(data.cards || []);
+      state.study = { deck: cards, index: 0, revealed: false, known: new Set(), mode, scope: "wrong", reversed: false, bookmarked: false, seq: { offset: 0, total: cards.length, loadedEnd: cards.length, loading: false } };
     }
   } catch (error) {
     $("#studyStage").innerHTML = `<div class="study-empty"><strong>取词失败</strong>${esc(error.message)}</div>`;
     return;
   }
 
-  state.study = {
-    deck: cards,
-    index: 0,
-    revealed: false,
-    known: new Set(),
-    mode,
-    scope: state.scope,
-  };
+  if (!cards.length && mode !== "wrong") {
+    const saved = loadSeq(state.scope);
+    const finished = Number(saved.offset) >= Number(state.study.seq.total || 0) && Number(state.study.seq.total) > 0;
+    if (finished) {
+      renderSeqDone(true);
+      return;
+    }
+  }
   renderStudy();
+  renderBookmarkBar();
+}
+
+function shuffledCopyClient(list) {
+  const arr = list.slice();
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function currentSeqPosition() {
+  const s = state.study;
+  return (Number(s.seq.offset) || 0) + s.index + 1;
+}
+
+function renderBookmarkBar() {
+  const bar = $("#studyBookmarkBar");
+  const s = state.study;
+  if (!bar) return;
+  if (s.mode !== "seq") {
+    bar.classList.add("hidden");
+    return;
+  }
+  bar.classList.remove("hidden");
+  const scopeName = state.scopes.find((x) => x.id === state.scope)?.name || state.scope;
+  bar.innerHTML = `
+    <span>顺序 <strong>${currentSeqPosition()}</strong> / ${s.seq.total || "?"} ｜ ${esc(scopeName)}</span>
+    <div class="bm-actions">
+      <button type="button" id="seqBookmark">${s.bookmarked ? "★ 已标记" : "☆ 标记进度"}</button>
+      <button type="button" id="seqReverse">${s.reversed ? "改为正序" : "倒序开始"}</button>
+      <button type="button" id="seqJump">跳到上次位置</button>
+    </div>`;
+  $("#seqBookmark")?.addEventListener("click", () => {
+    s.bookmarked = !s.bookmarked;
+    saveSeq(state.scope, {
+      ...loadSeq(state.scope),
+      bookmarked: s.bookmarked,
+      offset: Number(s.seq.offset) + s.index,
+      total: s.seq.total,
+    });
+    renderBookmarkBar();
+    toast(s.bookmarked ? "已标记当前进度" : "已取消标记");
+  });
+  $("#seqReverse")?.addEventListener("click", async () => {
+    s.reversed = !s.reversed;
+    saveSeq(state.scope, { ...loadSeq(state.scope), reversed: s.reversed, offset: 0, total: s.seq.total });
+    toast(s.reversed ? "已切换为倒序，从最后一个词开始，进度已重置" : "已切换为正序，进度已重置");
+    await openStudy("seq");
+  });
+  $("#seqJump")?.addEventListener("click", async () => {
+    const saved = loadSeq(state.scope);
+    if (!saved.offset) {
+      toast("还没有保存的进度");
+      return;
+    }
+    await openStudy("seq");
+  });
+}
+
+function renderSeqDone(allDone) {
+  const s = state.study;
+  const scopeName = state.scopes.find((x) => x.id === state.scope)?.name || state.scope;
+  $("#studyStage").innerHTML = `<div class="study-empty"><strong>${allDone ? "这个词表已经背完了" : "这一组走完了"}</strong>${
+    allDone ? `「${esc(scopeName)}」共 ${s.seq.total} 个词，已全部过一遍。` : `本组认识 ${s.known.size} / ${s.deck.length} 个。`
+  } 不认识的词已经进了生词本。</div>`;
+  $("#studyActions").innerHTML = `
+    <button type="button" class="primary-btn" id="studyNextBatch">${allDone ? "从第 1 个重新开始" : "继续下一组"}</button>
+    <button type="button" class="ghost-btn" id="studyRandom">随机复习</button>
+    <button type="button" class="ghost-btn" id="studyWrong">只背错词</button>`;
+  $("#studyNextBatch")?.addEventListener("click", () => {
+    if (allDone) {
+      saveSeq(state.scope, { reversed: s.reversed, total: s.seq.total });
+      openStudy("seq");
+    } else {
+      saveSeq(state.scope, { offset: s.seq.loadedEnd, reversed: s.reversed, bookmarked: s.bookmarked, total: s.seq.total });
+      openStudy("seq");
+    }
+  });
+  $("#studyRandom")?.addEventListener("click", () => openStudy("random"));
+  $("#studyWrong")?.addEventListener("click", () => openStudy("wrong"));
+  renderBookmarkBar();
 }
 
 function renderStudy() {
@@ -949,29 +1103,37 @@ function renderStudy() {
     return;
   }
   if (s.index >= s.deck.length) {
-    stage.innerHTML = `<div class="study-empty"><strong>这一组走完了</strong>本组认识 ${s.known.size} / ${s.deck.length} 个。不认识的词已经进了生词本。</div>`;
-    actions.innerHTML = `
-      <button type="button" class="primary-btn" id="studyAgain">再来一组</button>
-      <button type="button" class="ghost-btn" id="studyToBook">查看生词本</button>`;
-    $("#studyAgain")?.addEventListener("click", () => openStudy("all"));
-    $("#studyToBook")?.addEventListener("click", () => { closeModal("studyOverlay"); openWordbook(); });
-    updateStudyProgress();
+    if (s.mode === "seq") {
+      const allDone = s.seq.loadedEnd >= s.seq.total;
+      if (!allDone) {
+        saveSeq(state.scope, { offset: s.seq.loadedEnd, reversed: s.reversed, bookmarked: s.bookmarked });
+      }
+      renderSeqDone(allDone);
+      return;
+    }
+    renderSeqDone(false);
     return;
   }
 
   const card = s.deck[s.index];
   const starred = isStarred(card.word, card.scope);
-  const pct = ((s.index) / s.deck.length) * 100;
-  $("#studyProgressBar").style.width = `${pct}%`;
-  $("#studyProgressText").textContent = `${s.index + 1} / ${s.deck.length}`;
-  $("#studyKnownText").textContent = `认识 ${s.known.size}`;
-  $("#studyScope").value = card.scope;
+  if (s.mode === "seq") {
+    const pct = (currentSeqPosition() / Math.max(s.seq.total, 1)) * 100;
+    $("#studyProgressBar").style.width = `${pct}%`;
+    $("#studyProgressText").textContent = `${currentSeqPosition()} / ${s.seq.total}`;
+  } else {
+    const pct = (s.index / s.deck.length) * 100;
+    $("#studyProgressBar").style.width = `${pct}%`;
+    $("#studyProgressText").textContent = `${s.index + 1} / ${s.deck.length}`;
+  }
+  $("#studyKnownText").textContent = `已认识 ${s.known.size}`;
+  if (s.mode !== "wrong") $("#studyScope").value = card.scope;
 
   if (!s.revealed) {
     stage.innerHTML = `
       <div class="study-card" id="studyCard" tabindex="0" role="button" aria-label="翻面">
         <div class="study-word">${esc(card.word)}</div>
-        <div class="study-scope">${esc(card.scopeName || "")}</div>
+        <div class="study-scope">${esc(card.scopeName || "")}${s.mode === "seq" ? ` · 第 ${currentSeqPosition()} 个` : ""}</div>
         <div class="study-prompt">点击翻面 / 看释义</div>
       </div>`;
     actions.innerHTML = `
@@ -979,6 +1141,13 @@ function renderStudy() {
       <button type="button" class="ghost-btn" id="studyStarBtn">${starred ? "★ 已在生词本" : "☆ 加入生词本"}</button>`;
     $("#studyReveal")?.addEventListener("click", () => { s.revealed = true; renderStudy(); });
     $("#studyCard")?.addEventListener("click", () => { s.revealed = true; renderStudy(); });
+    $("#studyCard")?.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        s.revealed = true;
+        renderStudy();
+      }
+    });
     $("#studyStarBtn")?.addEventListener("click", () => { toggleStar(card); syncStarButtons(); });
   } else {
     stage.innerHTML = `
@@ -997,7 +1166,7 @@ function renderStudy() {
     $("#studyUnknown")?.addEventListener("click", () => nextStudy(false));
     $("#studyKnown")?.addEventListener("click", () => nextStudy(true));
   }
-  updateStudyProgress();
+  renderBookmarkBar();
 }
 
 function updateStudyProgress() {
@@ -1012,11 +1181,23 @@ function nextStudy(known) {
   if (!card) return;
   if (known) {
     s.known.add(starKey(card.word, card.scope));
+    if (isStarred(card.word, card.scope) && s.mode === "wrong") {
+      const item = state.stars.find((x) => starKey(x.word, x.scope) === starKey(card.word, card.scope));
+      if (item) toggleStar(item, true);
+    }
   } else if (!isStarred(card.word, card.scope)) {
     toggleStar(card, true);
   }
   s.index += 1;
   s.revealed = false;
+  if (s.mode === "seq") {
+    saveSeq(state.scope, {
+      offset: Number(s.seq.offset) + s.index,
+      reversed: s.reversed,
+      bookmarked: s.bookmarked,
+      total: s.seq.total,
+    });
+  }
   renderStudy();
 }
 
@@ -1495,11 +1676,14 @@ function bindStaticEvents() {
   });
 
   $("#methodBtn").addEventListener("click", openMethod);
-  $("#studyBtn").addEventListener("click", () => openStudy("all"));
+  $("#studyBtn").addEventListener("click", () => openStudy("seq"));
   $("#quizBtn").addEventListener("click", () => openQuiz(state.quiz.type || "choice"));
   $("#wordbookBtn").addEventListener("click", openWordbook);
   $("#accountBtn").addEventListener("click", openAccount);
   $("#closeStudy").addEventListener("click", () => closeModal("studyOverlay"));
+  $$(".study-tab").forEach((btn) => {
+    btn.addEventListener("click", () => openStudy(btn.dataset.studyMode));
+  });
   $("#closeQuiz").addEventListener("click", () => closeModal("quizOverlay"));
   $("#closeWordbook").addEventListener("click", () => closeModal("wordbookOverlay"));
   $("#closeAccount").addEventListener("click", () => closeModal("accountOverlay"));
@@ -1517,11 +1701,11 @@ function bindStaticEvents() {
   $("#logoutBtn").addEventListener("click", logout);
   $("#studyScope").addEventListener("change", (event) => {
     setScope(event.target.value);
-    openStudy("all");
+    openStudy(state.study.mode === "random" ? "random" : "seq");
   });
   $("#reviewStars").addEventListener("click", () => {
     closeModal("wordbookOverlay");
-    openStudy("stars");
+    openStudy("wrong");
   });
   $("#clearStars").addEventListener("click", () => {
     if (!state.stars.length) return;
