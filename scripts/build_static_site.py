@@ -62,8 +62,48 @@ def main():
     write(DOCS / "exam.js", exam_js)
 
     # ---------- data ----------
-    shutil.copy2(DATA / "words.json", DOCS / "data" / "words.json")
+    words = json.loads((DATA / "words.json").read_text(encoding="utf-8"))
+    by_scope = {}
+    by_word = {}
+    for item in words["words"]:
+        by_scope.setdefault(item["scope"], []).append(item)
+        by_word.setdefault(item["word"].lower(), []).append(item)
+
+    def slim(item):
+        return {
+            "word": item["word"],
+            "scope": item["scope"],
+            "pos": item.get("pos", []),
+            "brief": item.get("meaning") or item.get("brief") or "",
+            "phon": item.get("phon", ""),
+            "en": item.get("en", ""),
+            "zh": item.get("zh", ""),
+            "syn": item.get("syn", ""),
+            "root": item.get("root", ""),
+            "topic": item.get("topic", ""),
+        }
+
+    scopes = []
+    for scope in words["scopes"]:
+        sid = scope["id"]
+        featured = []
+        for word in scope.get("featured", []):
+            info = next((x for x in by_word.get(word.lower(), []) if x["scope"] == sid), None)
+            if info:
+                featured.append({
+                    "word": info["word"],
+                    "scope": sid,
+                    "brief": info.get("meaning") or info.get("brief") or "",
+                    "pos": info.get("pos", []),
+                })
+        scopes.append({**scope, "count": len(by_scope.get(sid, [])), "featured": featured})
+        write(DOCS / "data" / f"{sid}.json", json.dumps([slim(x) for x in by_scope.get(sid, [])], ensure_ascii=False, separators=(",", ":")))
+
+    write(DOCS / "data" / "index.json", json.dumps({"scopes": scopes, "total": len(words["words"])}, ensure_ascii=False, separators=(",", ":")))
     shutil.copy2(PUBLIC / "data" / "cet4-2024-06.json", DOCS / "data" / "cet4-2024-06.json")
+    old_words = DOCS / "data" / "words.json"
+    if old_words.exists():
+        old_words.unlink()
 
     full = {}
     for path in sorted((DATA / "cache").glob("*.json")):
@@ -81,7 +121,8 @@ def main():
 
     write(DOCS / ".nojekyll", "")
     print("built", DOCS)
-    print("words", (DOCS / "data" / "words.json").stat().st_size)
+    print("index", (DOCS / "data" / "index.json").stat().st_size)
+    print("c4", (DOCS / "data" / "c4.json").stat().st_size)
     print("full entries", len(full))
     print("exam", (DOCS / "exam.html").stat().st_size)
 
