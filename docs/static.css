@@ -1,0 +1,3 @@
+/* GitHub Pages static build: no accounts, no model generation UI. */
+#accountBtn, #methodBtn, #searchMode { display: none !important; }
+#modeNote { color: var(--faint); }

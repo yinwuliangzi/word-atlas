@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>四级真题工作台 · WORD ATLAS</title>
+  <meta name="description" content="2024年6月四级第一套六题型真题学习工作台：写作、听力、长篇阅读、选词填空、翻译、仔细阅读。">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./exam.css">
+</head>
+<body class="exam-page">
+  <header class="topbar">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true"><i></i><b>W</b></span>
+      <span class="brand-text"><strong>WORD ATLAS</strong><small>词源解剖室</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="./">词源解剖</a>
+      <a href="./exam.html" class="active">四级真题</a>
+      <a href="./#search">检索</a>
+      <a href="./#study">背单词</a>
+      <span class="mode-pill"><i></i><span>STUDY DESK</span></span>
+    </nav>
+  </header>
+
+  <main class="shell exam-shell">
+    <section class="exam-hero">
+      <div>
+        <p class="eyebrow">CET-4 · 2024.06 SET 1</p>
+        <h1>四级真题工作台</h1>
+        <p class="exam-lede">写作 / 听力 / 长篇阅读 / 选词填空 / 翻译 / 仔细阅读　·　六题型</p>
+      </div>
+      <div class="exam-meta">
+        <span><b>六</b>题型</span>
+        <span><b>42</b>页材料</span>
+        <span><b>九步</b>诊断</span>
+      </div>
+    </section>
+
+    <div class="exam-progress" id="examProgress" aria-live="polite"></div>
+
+    <nav class="exam-tabs" id="examTabs" aria-label="题型"></nav>
+
+    <section id="examContent" class="exam-content" aria-live="polite">
+      <div class="exam-loading">正在读取真题…</div>
+    </section>
+
+    <footer class="exam-footer">
+      <span>真题文本来自公开整理页；答案与译文为学习推导，非官方答案。</span>
+      <span><a href="./docs/cet4-2024-06.pdf" target="_blank" rel="noopener">下载五题型 25 页 PDF</a>　·　<a href="./docs/cet4-2024-06-careful.pdf" target="_blank" rel="noopener">下载仔细阅读 17 页 PDF</a>　·　<a href="./">返回词源解剖室</a></span>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./exam.js"></script>
+</body>
+</html>

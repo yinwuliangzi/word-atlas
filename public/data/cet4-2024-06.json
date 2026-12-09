@@ -1,7 +1,7 @@
 {
   "id": "cet4-2024-06-set1",
-  "title": "2024 年 6 月 · 四级第一套",
-  "subtitle": "写作 / 听力 / 长篇阅读 / 选词填空 / 翻译 · 除仔细阅读",
+  "title": "2024 年 6 月 · 四级第一套（六题型）",
+  "subtitle": "写作 / 听力 / 长篇阅读 / 选词填空 / 翻译 / 仔细阅读",
   "source": "https://www.tccu.edu.cn/jcb/2025/0609/c1832a49751/page.htm",
   "note": "真题文本来自公开整理页；答案与译文为学习推导，非官方答案。听力部分只有选项，没有音频、原文和答案。",
   "writing": {
@@ -1078,5 +1078,474 @@
       "key": "断句 / 难词降级 / 组装 / 四查",
       "check": "主谓一致、时态统一、单复数、有没有漏译。"
     }
+  },
+  "careful": {
+    "note": "仔细阅读融合版：八招管文章层，尹延管题目层，做题法管选项层。方法定位是考场手册，不是训练方案；T3 长难句仍是缺口。",
+    "steps": [
+      [
+        "第 1 步",
+        "1 分钟",
+        "看题干",
+        "只看 5 句题干，不看 20 个选项；横扫判题型，竖扫找主线。"
+      ],
+      [
+        "第 2 步",
+        "4 分钟",
+        "读文章并标记",
+        "标段落首末 / 转折 / 因果 / 比较 / 观点结论 / 第一段；读完回顾讲了什么。"
+      ],
+      [
+        "第 3 步",
+        "4 分钟",
+        "逐题定位",
+        "题干关键词回原文，优先跳到标记处；找到就立刻做。"
+      ],
+      [
+        "第 4 步",
+        "2 分钟",
+        "比对",
+        "同义替换 + 降难度三查：靠主题 / 概括与细节匹配 / 绝对化必错。"
+      ],
+      [
+        "第 5 步",
+        "2 分钟",
+        "排除",
+        "秒杀比较级/客观变主观/口气太绝；分组相反/相同；识别干扰项；选最不错。"
+      ]
+    ],
+    "marks": [
+      [
+        "1",
+        "段落首末",
+        "观点性语言、重要语言现象",
+        "★★★"
+      ],
+      [
+        "2",
+        "转折",
+        "but / however 后常出答案",
+        "★★★★"
+      ],
+      [
+        "3",
+        "因果",
+        "for / because / due to",
+        "★★★"
+      ],
+      [
+        "4",
+        "比较",
+        "绝对化或最高级比较",
+        "★★★"
+      ],
+      [
+        "5",
+        "观点结论",
+        "said / think / research shows",
+        "★★★★"
+      ],
+      [
+        "6",
+        "第一段",
+        "行为目的、言论、背景",
+        "★★★★"
+      ]
+    ],
+    "questionTypes": [
+      [
+        "研究发现",
+        "What does the study find about...?",
+        "research / study / survey + find / show / suggest"
+      ],
+      [
+        "原因",
+        "Why do/don't... according to...?",
+        "because / due to / since / for / reason"
+      ],
+      [
+        "建议/做法",
+        "What is X supposed to do...?",
+        "should / need / supposed to"
+      ],
+      [
+        "结论",
+        "What do the findings reveal about...?",
+        "conclude / suggest / indicate / reveal"
+      ],
+      [
+        "标准/定义",
+        "What kind of... is viewed as...?",
+        "is considered / is viewed as / is defined as"
+      ]
+    ],
+    "traps": [
+      [
+        "频率",
+        "原文 contact once → 选项 constantly contact"
+      ],
+      [
+        "程度",
+        "原文 partly → 选项 entirely"
+      ],
+      [
+        "范围",
+        "原文 all wild animals → 选项 only foxes"
+      ]
+    ],
+    "rules": [
+      [
+        "1",
+        "两个相反选项必有一对"
+      ],
+      [
+        "2",
+        "两个相同选项必定都错"
+      ],
+      [
+        "3",
+        "比较级在原文无对应则直接错"
+      ],
+      [
+        "4",
+        "客观变主观则错"
+      ],
+      [
+        "5",
+        "口气太绝则错"
+      ],
+      [
+        "6",
+        "主题题含细节直接错"
+      ],
+      [
+        "7",
+        "模仿原文 = 干扰项"
+      ],
+      [
+        "8",
+        "合理但不正确 = 干扰项"
+      ],
+      [
+        "9",
+        "选「最不错」而非「正确」"
+      ],
+      [
+        "10",
+        "指代题就近指代"
+      ],
+      [
+        "11",
+        "段落唯一的例子 → 指向主题句"
+      ],
+      [
+        "12",
+        "various / change / alter / different 必有其另一"
+      ]
+    ],
+    "diagnosis": {
+      "fork": "渐构（新文章）+ 继承（考场流程）；同义替换识别是内隐能力。",
+      "io": "250–300 词文章 + 5 题 → 5 个字母。",
+      "key": "文章层标记 × 题目层定位 × 选项层排除。",
+      "check": "先判断问题是「选不对」还是「读不懂」：选不对用这套流程；读不懂先补 T3 长难句。"
+    },
+    "selfCheck": [
+      [
+        "覆盖度",
+        "3/11（27%）",
+        "八招补了文章层，T3 长难句仍全空。"
+      ],
+      [
+        "A/B 线",
+        "混用",
+        "边读边标记 + 同义替换识别同时进行，违反「A/B 分时段」。"
+      ],
+      [
+        "材料判据",
+        "1/3",
+        "有真实文本，但缺结构标注和逐句拆解。"
+      ],
+      [
+        "验证标准",
+        "过程 + 结果",
+        "9 分钟/篇；读懂 70% 做对 100% 是结果描述，不是方法。"
+      ],
+      [
+        "定位",
+        "考场手册",
+        "不是 12 周训练方案；T3 要另造材料。"
+      ]
+    ],
+    "passages": [
+      {
+        "id": "one",
+        "label": "Passage One",
+        "title": "People-pleasing and self-worth",
+        "paragraphs": [
+          "Lao Zi once said, “Care about what other people think and you will always be their prisoner.”",
+          "People-pleasing, or seeking self-worth through others’ approval, is unproductive and an exhausting way to go through life. Why do we allow what others think of us to have so much power over how we feel about ourselves? If it’s true that you can’t please all people all of the time, wouldn’t it make sense to stop trying?",
+          "Unfortunately, sense often isn’t driving our behavior. For social beings who desire love and belonging, wanting to be liked, and caring about the effect we have on others, is healthy and allows us to make connections. However, where we get into trouble is when our self-worth is dependent upon whether we win someone’s approval or not.",
+          "This need to be liked can be traced back to when we were children and were completely dependent on others to take care of us: Small children are not just learning how to walk and communicate, they are also trying to learn how the world works. We learn about who we are and what is expected of us based on interactions with others, so, to a four-year-old, if Mommy or Daddy doesn’t like him or her, there is the danger that they will abandon them. We need to understand that when we desperately want someone to approve of us, it’s being driven by that little kid part of us that is still terrified of abandonment.",
+          "As you become more capable of providing yourself with the approval you seek, your need for external validation will start to vanish, leaving you stronger, more confident, and yes, happier in your life. Imagine how much time we lose each moment we restrain our authentic selves in an effort to be liked.",
+          "If we base our worth on the opinions of others, we cheat ourselves of the power to shape our experiences and embrace life not only for others but also for ourselves, because ultimately, there is no difference. So embrace the cliché (老话) and love yourself as it’s highly doubtful that you’ll regret it."
+        ],
+        "questions": [
+          {
+            "id": "46",
+            "text": "What can we conclude from Lao Zi’s quotation?",
+            "options": [
+              {
+                "letter": "A",
+                "text": "We should see through other people’s attempt to make a prisoner of us."
+              },
+              {
+                "letter": "B",
+                "text": "We can never really please other people even if we try as hard as we can."
+              },
+              {
+                "letter": "C",
+                "text": "We can never be truly free if taking to heart others’ opinion of us."
+              },
+              {
+                "letter": "D",
+                "text": "We should care about other people’s view as much as they care about our own."
+              }
+            ],
+            "answer": "C",
+            "evidence": "So embrace the cliché and love yourself... / Lao Zi: you will always be their prisoner."
+          },
+          {
+            "id": "47",
+            "text": "What will happen if we base our self-worth on other people’s approval?",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Our desire to be loved will be fulfilled."
+              },
+              {
+                "letter": "B",
+                "text": "Our life will be unfruitful and exhausting."
+              },
+              {
+                "letter": "C",
+                "text": "Our identity as social beings will be affected."
+              },
+              {
+                "letter": "D",
+                "text": "Our sense of self will be sharpened and enhanced."
+              }
+            ],
+            "answer": "B",
+            "evidence": "People-pleasing ... is unproductive and an exhausting way to go through life."
+          },
+          {
+            "id": "48",
+            "text": "What may account for our need to be liked or approved of?",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Our desperate longing for interactions with others."
+              },
+              {
+                "letter": "B",
+                "text": "Our understanding of the workings of the world."
+              },
+              {
+                "letter": "C",
+                "text": "Our knowledge about the pain of abandonment."
+              },
+              {
+                "letter": "D",
+                "text": "Our early childhood fear of being deserted."
+              }
+            ],
+            "answer": "D",
+            "evidence": "This need to be liked can be traced back to when we were children ... danger that they will abandon them."
+          },
+          {
+            "id": "49",
+            "text": "What can we do when we become better able to provide ourselves with the desired approval?",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Enjoy a happier life."
+              },
+              {
+                "letter": "B",
+                "text": "Exercise self-restraint."
+              },
+              {
+                "letter": "C",
+                "text": "Receive more external validation."
+              },
+              {
+                "letter": "D",
+                "text": "Strengthen our power of imagination."
+              }
+            ],
+            "answer": "A",
+            "evidence": "As you become more capable of providing yourself with the approval you seek ... happier in your life."
+          },
+          {
+            "id": "50",
+            "text": "What does the author advise us to do in the last paragraph?",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Embrace life for ourselves and for others."
+              },
+              {
+                "letter": "B",
+                "text": "Base our worth on others’ opinions."
+              },
+              {
+                "letter": "C",
+                "text": "See our experiences as assets."
+              },
+              {
+                "letter": "D",
+                "text": "Love ourselves as we are."
+              }
+            ],
+            "answer": "D",
+            "evidence": "So embrace the cliché and love yourself as it’s highly doubtful that you’ll regret it."
+          }
+        ]
+      },
+      {
+        "id": "two",
+        "label": "Passage Two",
+        "title": "Aging and the brain",
+        "paragraphs": [
+          "Some people have said aging is more a slide into forgetfulness than a journey towards wisdom. However, a growing body of research suggests that late-in-life learning is possible. In reality, education does an aging brain good.",
+          "Throughout life, people’s brains constantly renovate themselves. In the late 1960s, British brain scientist Geoffrey Raisman spied growth in damaged brain regions of rats through an electron microscope; their brains were forging new connections. This meant brains may change every time a person learns something new.",
+          "Of course, that doesn’t mean the brain isn’t affected by the effects of time. Just as height usually declines over the years, so does brain volume: Humans lose about 4 percent every decade starting in their 40s. But that reduction doesn’t necessarily make people think slower; as long as we are alive and functioning, we can alter our brains with new information and experiences.",
+          "In fact, scientists now suspect accumulating novel experiences, facts, and skills can keep people’s minds more flexible. New pathways can strengthen our ever-changing mental structure, even as the brain shrinks.",
+          "Conventional fixes like word puzzles and brain-training apps can contribute to mental durability. Even something as simple as taking a different route to the grocery store or going somewhere new on vacation can keep the brain healthy.",
+          "A desire for new life challenges can further boost brainpower. Research about aging adults who take on new enterprises shows improved function and memory as well as a reduced risk of mental disease. Openness—a characteristic defined by curiosity and a desire for knowledge—may also help folks pass brain tests. Some folks are born with this take-in-the-world attitude, but those who aren’t as genetically gifted aren’t necessarily out of luck. While genes can encourage an interest in doing new things, a 2012 study in the journal Psychology and Aging found completing reasoning tasks like puzzles and number games can enhance that desire for novel experiences, which can, in turn, refresh the brain. That’s why brain scientist Richard Kennedy says “It’s not that old dogs can’t learn new tricks. It’s that maybe old dogs don’t realize why they should.”"
+        ],
+        "questions": [
+          {
+            "id": "51",
+            "text": "What do some people think of aging adults?",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Their wisdom grows as time goes by."
+              },
+              {
+                "letter": "B",
+                "text": "Their memory gradually deteriorates."
+              },
+              {
+                "letter": "C",
+                "text": "They can benefit from late-in-life learning."
+              },
+              {
+                "letter": "D",
+                "text": "They are likely to have mental health issues."
+              }
+            ],
+            "answer": "B",
+            "evidence": "Some people have said aging is more a slide into forgetfulness than a journey towards wisdom."
+          },
+          {
+            "id": "52",
+            "text": "What can we conclude from Geoffrey Raisman’s finding?",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Brain damage seriously hinders one’s learning."
+              },
+              {
+                "letter": "B",
+                "text": "Brain power weakens slower than we imagine."
+              },
+              {
+                "letter": "C",
+                "text": "Brains can refresh and improve with learning."
+              },
+              {
+                "letter": "D",
+                "text": "Brains forge connections under new conditions."
+              }
+            ],
+            "answer": "C",
+            "evidence": "their brains were forging new connections. This meant brains may change every time a person learns something new."
+          },
+          {
+            "id": "53",
+            "text": "What is one thing that helps maintain the health of our brain even as it shrinks?",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Doing daily routines by conventional means."
+              },
+              {
+                "letter": "B",
+                "text": "Avoiding worrying about our mental durability."
+              },
+              {
+                "letter": "C",
+                "text": "Imitating old dogs’ way of learning new tricks."
+              },
+              {
+                "letter": "D",
+                "text": "Approaching everyday tasks in novel ways."
+              }
+            ],
+            "answer": "D",
+            "evidence": "Even something as simple as taking a different route to the grocery store or going somewhere new on vacation can keep the brain healthy."
+          },
+          {
+            "id": "54",
+            "text": "What does the author say can contribute to the improvement of brain function?",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Being curious and desiring knowledge."
+              },
+              {
+                "letter": "B",
+                "text": "Being eager to pass brain tests at an old age."
+              },
+              {
+                "letter": "C",
+                "text": "Rising to life’s challenges and avoiding risks."
+              },
+              {
+                "letter": "D",
+                "text": "Boosting immunity to serious mental diseases."
+              }
+            ],
+            "answer": "A",
+            "evidence": "Openness—a characteristic defined by curiosity and a desire for knowledge—may also help folks pass brain tests."
+          },
+          {
+            "id": "55",
+            "text": "What is the finding of the 2012 study in the journal Psychology and Aging?",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Wishing to solve puzzles enhances one’s reasoning power."
+              },
+              {
+                "letter": "B",
+                "text": "Playing number games unexpectedly stimulates one’s memory."
+              },
+              {
+                "letter": "C",
+                "text": "Desiring new experiences can help to renovate the brain."
+              },
+              {
+                "letter": "D",
+                "text": "Learning new tricks should not be confined to old dogs only."
+              }
+            ],
+            "answer": "C",
+            "evidence": "a 2012 study ... found completing reasoning tasks like puzzles and number games can enhance that desire for novel experiences, which can, in turn, refresh the brain."
+          }
+        ]
+      }
+    ]
   }
 }

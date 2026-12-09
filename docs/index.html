@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>词源解剖室 · Word Atlas</title>
+  <meta name="description" content="输入一个词，自动生成认知语义 × 词源考古的 12 层解剖。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%231b1915'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='34' font-style='italic' fill='%23fbf7ed'%3EW%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./static.css">
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="词源解剖室首页">
+      <span class="brand-mark">W</span>
+      <span class="brand-text"><strong>WORD ATLAS</strong><small>词源解剖室</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="#search">检索</a>
+      <a href="./exam.html">四级真题</a>
+      <button type="button" id="studyBtn">背单词</button>
+      <button type="button" id="quizBtn">测验</button>
+      <button type="button" id="wordbookBtn">生词本 <span class="nav-count" id="wordbookCount">0</span></button>
+      <button type="button" id="accountBtn">登录</button>
+      <button type="button" id="methodBtn">方法</button>
+      <span class="mode-pill" id="modePill"><i></i><span>加载中</span></span>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero" id="search">
+      <div class="hero-copy">
+        <p class="eyebrow">COGNITIVE SEMANTICS × ETYMOLOGY</p>
+        <h1>把一个词，<br><em>拆到它的地层。</em></h1>
+        <p class="lede">输入词表内的一个英文单词，自动生成 12 层解剖：意象图式、范畴切割、词性变迁、形态家族、搭配矩阵与词源时间轴。</p>
+        <div class="hero-meta">
+          <span><b id="wordCount">—</b> 个条目</span>
+          <span><b id="scopeCount">—</b> 个范围</span>
+          <span><b>12</b> 层解剖</span>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <form class="search-box" id="searchForm" autocomplete="off">
+          <label class="field scope-field">
+            <span>范围</span>
+            <select id="scopeSelect" aria-label="选择词表范围"></select>
+          </label>
+          <label class="field word-field">
+            <span>单词</span>
+            <input id="wordInput" name="word" type="text" placeholder="thrive" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="输入英文单词" aria-autocomplete="list" aria-controls="suggestions">
+            <div id="suggestions" class="suggestions hidden" role="listbox" aria-label="词表建议"></div>
+          </label>
+          <button class="primary-btn" type="submit" id="generateBtn">
+            <span>开始解剖</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+
+        <div class="quick-row">
+          <span class="quick-label">试试</span>
+          <div class="quick-words" id="quickWords"></div>
+        </div>
+        <div class="quick-row history-row hidden" id="historyRow">
+          <span class="quick-label">最近</span>
+          <div class="quick-words" id="historyWords"></div>
+        </div>
+        <div class="search-mode" id="searchMode">
+          <span>模式</span>
+          <button type="button" data-search-mode="basic" class="active">基础卡片</button>
+          <button type="button" data-search-mode="full">完整解剖</button>
+        </div>
+        <p class="mode-note" id="modeNote">正在读取词表…</p>
+      </div>
+
+      <div class="hero-stamp" aria-hidden="true">
+        <span>FIELD NOTES</span>
+        <span>NO. 012</span>
+      </div>
+    </section>
+
+    <section id="loading" class="loading-panel hidden" aria-live="polite">
+      <div class="scan-line"></div>
+      <div class="loading-copy">
+        <p class="eyebrow">ANATOMY IN PROGRESS</p>
+        <h2 id="loadingTitle">正在解剖 <em>thrive</em></h2>
+        <p id="loadingNote">先校验词表范围，再拆解图式与词源。</p>
+      </div>
+      <div class="loading-steps" id="loadingSteps">
+        <span data-step="1" class="active">范围校验</span>
+        <span data-step="2">图式拆解</span>
+        <span data-step="3">词源追溯</span>
+        <span data-step="4">结构校验</span>
+      </div>
+      <div class="skeleton" aria-hidden="true">
+        <div></div><div></div><div></div><div></div>
+      </div>
+    </section>
+
+    <section id="errorPanel" class="error-panel hidden" role="alert">
+      <p class="eyebrow">NOT IN THE ATLAS</p>
+      <h2 id="errorTitle">这个词不在当前词表里</h2>
+      <p id="errorMessage"></p>
+      <div class="error-actions" id="errorActions"></div>
+    </section>
+
+    <section id="result" class="result hidden">
+      <div class="result-top">
+        <div class="word-block">
+          <p class="eyebrow" id="entryKicker">ENTRY / 001</p>
+          <div class="word-line">
+            <h2 id="resultWord">—</h2>
+            <span class="ipa" id="resultIpa"></span>
+          </div>
+          <p class="core-meaning" id="coreMeaning"></p>
+        </div>
+        <div class="result-side">
+          <div class="result-badges" id="resultBadges"></div>
+          <button type="button" class="star-result" id="starResult">☆ 加入生词本</button>
+        </div>
+      </div>
+
+      <div class="definition-card" id="definitionCard"></div>
+
+      <div class="result-layout">
+        <aside class="index-rail">
+          <div class="rail-head">
+            <span>解剖索引</span>
+            <span id="sectionProgress">00 / 12</span>
+          </div>
+          <nav id="sectionIndex" aria-label="词条区块索引"></nav>
+          <div class="rail-actions">
+            <button type="button" class="ghost-btn" id="expandAll">展开全部</button>
+            <button type="button" class="ghost-btn" id="collapseAll">收起全部</button>
+          </div>
+          <div class="rail-actions vertical">
+            <button type="button" class="ghost-btn" id="exportMd">下载 Markdown</button>
+            <button type="button" class="ghost-btn" id="copyJson">复制 JSON</button>
+          </div>
+        </aside>
+        <div class="entry-sections" id="entrySections"></div>
+      </div>
+    </section>
+
+    <section id="staticResult" class="static-result hidden">
+      <div class="result-top">
+        <div class="word-block">
+          <p class="eyebrow" id="staticKicker">STATIC CARD</p>
+          <div class="word-line">
+            <h2 id="staticWord">—</h2>
+            <span class="ipa" id="staticIpa"></span>
+          </div>
+          <p class="core-meaning" id="staticMeaning"></p>
+        </div>
+        <div class="result-side">
+          <div class="result-badges" id="staticBadges"></div>
+          <button type="button" class="star-result" id="staticStar">☆ 加入生词本</button>
+        </div>
+      </div>
+      <div id="staticBody" class="static-body"></div>
+    </section>
+
+    <section id="emptyState" class="empty-state">
+      <div class="empty-mark" aria-hidden="true">Aa</div>
+      <div>
+        <p class="eyebrow">START WITH A WORD</p>
+        <h2>每个词，都有自己的地层。</h2>
+        <p>先选一个范围，再输入一个词或词组。可以直接试 <button type="button" class="inline-link" data-demo-word="thrive">thrive</button>、<button type="button" class="inline-link" data-demo-word="flourish">flourish</button>，或切到「四级真题·核心」输入 <button type="button" class="inline-link" data-demo-word="in the absence of">in the absence of</button>。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong>WORD ATLAS / 词源解剖室</strong>
+      <p>认知语义 × 词源考古。AI 生成的是草稿，不是定论。</p>
+    </div>
+    <div class="footer-meta">
+      <span>12-LAYER ENTRY</span>
+      <span id="footerModel">—</span>
+    </div>
+  </footer>
+
+  <dialog id="methodDialog" class="method-dialog">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">METHOD</p>
+        <h2>这个词条是怎么长出来的</h2>
+      </div>
+      <button type="button" class="icon-btn" id="closeDialog" aria-label="关闭">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="method-grid">
+        <div><span>01</span><h3>范围守卫</h3><p>只允许生成词表内的词；不在范围内的词不会调用模型。</p></div>
+        <div><span>02</span><h3>结构化生成</h3><p>模型按固定 JSON 结构填 12 个区块，而不是自由写一篇报告。</p></div>
+        <div><span>03</span><h3>规则校验</h3><p>字段、邻近词、来源、表格列数都会检查；不合格会重试。</p></div>
+        <div><span>04</span><h3>人工复核</h3><p>词源、搭配、例句都可能是模型推断。页面提供 42 项检查表，不自动勾选。</p></div>
+      </div>
+      <div class="dialog-note">
+        <strong>AI 草稿声明</strong>
+        <p>词源结论至少要有 1 个可复查来源。没有来源的推断会进入「AI 自检」。引用前请回查 Wiktionary、Etymonline、OED 或论文。</p>
+      </div>
+      <div class="dialog-config">
+        <div class="dialog-config-head">
+          <h3>接入真实模型</h3>
+          <span class="code-label">.env</span>
+        </div>
+        <pre><code>LLM_API_KEY=你的 key
+LLM_BASE_URL=https://api.deepseek.com
+LLM_MODEL=deepseek-chat
+PORT=8787</code></pre>
+        <p>没有 key 时是演示模式，只开放 thrive / flourish 两个示例。把 <code>.env.example</code> 复制成 <code>.env</code> 后重启服务即可。</p>
+      </div>
+      <div class="dialog-config">
+        <div class="dialog-config-head">
+          <h3>当前词表</h3>
+          <span class="code-label">data/words.json</span>
+        </div>
+        <p>来源：桌面「四六级离线学习.html」的 <code>VOCAB.c4 / VOCAB.c6</code>，加上 <code>D:\BaiduNetdiskDownload\四级真题词组</code> 的两本 PDF。四级 4,293、六级 5,389、核心词组 768、拓展词组 768，共 11,218 条。</p>
+      </div>
+      <div class="dialog-config">
+        <div class="dialog-config-head">
+          <h3>替换词表</h3>
+          <span class="code-label">data/words.json</span>
+        </div>
+        <p>把 <code>words</code> 数组换成你自己的词表，格式为 <code>{ word, scope, pos, brief }</code>。范围选项在 <code>scopes</code> 里。</p>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="studyOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="studyTitle">
+    <div class="overlay-shell study-shell">
+      <header class="overlay-head">
+        <div>
+          <p class="eyebrow">FLASHCARDS</p>
+          <h2 id="studyTitle">顺序背词</h2>
+        </div>
+        <div class="overlay-head-actions">
+          <select id="studyScope" class="mini-select" aria-label="背单词范围"></select>
+          <button type="button" class="icon-btn" id="closeStudy" aria-label="关闭">×</button>
+        </div>
+      </header>
+      <div class="study-tabs">
+        <button type="button" class="study-tab active" data-study-mode="seq">顺序背诵</button>
+        <button type="button" class="study-tab" data-study-mode="random">随机复习</button>
+        <button type="button" class="study-tab" data-study-mode="wrong">只背错词</button>
+      </div>
+      <div id="studyBookmarkBar" class="study-bookmark"></div>
+      <div class="study-progress"><span id="studyProgressBar"></span></div>
+      <div class="study-meta">
+        <span id="studyProgressText">0 / 0</span>
+        <span id="studyKnownText">已认识 0</span>
+      </div>
+      <div id="studyStage" class="study-stage"></div>
+      <div class="study-actions" id="studyActions"></div>
+      <p class="study-hint">顺序背诵按词表原顺序走，进度会自动保存；不认识的词会自动加入生词本。</p>
+    </div>
+  </div>
+
+  <div id="wordbookOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="wordbookTitle">
+    <div class="overlay-shell wordbook-shell">
+      <header class="overlay-head">
+        <div>
+          <p class="eyebrow">SAVED WORDS</p>
+          <h2 id="wordbookTitle">生词本</h2>
+        </div>
+        <button type="button" class="icon-btn" id="closeWordbook" aria-label="关闭">×</button>
+      </header>
+      <div class="wordbook-toolbar">
+        <span id="wordbookMeta">0 个词</span>
+        <div class="wordbook-tools">
+          <button type="button" class="primary-sm" id="reviewStars">复习生词本</button>
+          <button type="button" class="ghost-btn" id="clearStars">清空</button>
+        </div>
+      </div>
+      <div id="wordbookList" class="wordbook-list"></div>
+    </div>
+  </div>
+
+  <div id="quizOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <div class="overlay-shell quiz-shell">
+      <header class="overlay-head">
+        <div>
+          <p class="eyebrow">QUIZ</p>
+          <h2 id="quizTitle">测验</h2>
+        </div>
+        <div class="overlay-head-actions">
+          <select id="quizScope" class="mini-select" aria-label="测验范围"></select>
+          <button type="button" class="icon-btn" id="closeQuiz" aria-label="关闭">×</button>
+        </div>
+      </header>
+      <div class="quiz-tabs">
+        <button type="button" class="quiz-tab active" data-quiz-type="choice">选择题</button>
+        <button type="button" class="quiz-tab" data-quiz-type="spelling">拼写</button>
+      </div>
+      <div class="study-progress"><span id="quizProgressBar"></span></div>
+      <div class="study-meta">
+        <span id="quizProgressText">0 / 0</span>
+        <span id="quizScoreText">得分 0</span>
+      </div>
+      <div id="quizStage" class="quiz-stage"></div>
+      <div id="quizActions" class="study-actions"></div>
+      <p class="study-hint">答错的词会自动加入生词本；选择题和拼写都可以反复练。</p>
+    </div>
+  </div>
+
+  <div id="accountOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+    <div class="overlay-shell account-shell">
+      <header class="overlay-head">
+        <div>
+          <p class="eyebrow">ACCOUNT</p>
+          <h2 id="accountTitle">登录 / 注册</h2>
+        </div>
+        <button type="button" class="icon-btn" id="closeAccount" aria-label="关闭">×</button>
+      </header>
+      <div id="accountLoggedOut">
+        <div class="account-tabs">
+          <button type="button" class="account-tab active" data-auth-tab="login">登录</button>
+          <button type="button" class="account-tab" data-auth-tab="register">注册</button>
+        </div>
+        <form id="authForm" class="account-form">
+          <label class="form-field"><span>用户名</span><input id="authUsername" name="username" autocomplete="username" maxlength="24" placeholder="2–24 个字符"></label>
+          <label class="form-field"><span>密码</span><input id="authPassword" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="至少 6 位"></label>
+          <p class="form-error" id="authError"></p>
+          <button type="submit" class="primary-btn" id="authSubmit">登录</button>
+        </form>
+        <p class="account-note">登录后生词本会保存到服务器，换设备也能同步。游客状态仍可使用本地生词本。</p>
+      </div>
+      <div id="accountLoggedIn" class="hidden">
+        <div class="account-user">
+          <span class="mini-label">当前账号</span>
+          <strong id="accountName"></strong>
+        </div>
+        <p class="account-sync">生词本同步：<span id="accountSyncState">已同步</span></p>
+        <button type="button" class="ghost-btn" id="logoutBtn">退出登录</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./static-api.js"></script>
+  <script src="./app.js" type="module"></script>
+</body>
+</html>

@@ -7,6 +7,7 @@ const TABS = [
   ["matching", "03", "长篇阅读"],
   ["cloze", "04", "选词填空"],
   ["translation", "05", "翻译"],
+  ["careful", "06", "仔细阅读"],
 ];
 
 const STORAGE_KEY = "wa:exam:cet4-2024-06";
@@ -19,6 +20,8 @@ const state = {
   matchingSubmitted: false,
   cloze: {},
   clozeSubmitted: false,
+  careful: {},
+  carefulSubmitted: false,
   translation: "",
   checks: {},
   timer: {
@@ -46,6 +49,8 @@ function loadSaved() {
     state.matchingSubmitted = Boolean(saved.matchingSubmitted);
     state.cloze = saved.cloze || {};
     state.clozeSubmitted = Boolean(saved.clozeSubmitted);
+    state.careful = saved.careful || {};
+    state.carefulSubmitted = Boolean(saved.carefulSubmitted);
     state.translation = saved.translation || "";
     state.checks = saved.checks || {};
   } catch {
@@ -60,6 +65,8 @@ function saveState() {
     matchingSubmitted: state.matchingSubmitted,
     cloze: state.cloze,
     clozeSubmitted: state.clozeSubmitted,
+    careful: state.careful,
+    carefulSubmitted: state.carefulSubmitted,
     translation: state.translation,
     checks: state.checks,
   }));
@@ -97,9 +104,11 @@ function switchTab(tab) {
 function renderProgress() {
   const matchingDone = Object.values(state.matching).filter(Boolean).length;
   const clozeDone = Object.values(state.cloze).filter(Boolean).length;
+  const carefulDone = Object.values(state.careful).filter(Boolean).length;
   $("#examProgress").innerHTML = `
     <span class="exam-chip">长篇匹配 <b>${matchingDone}/10</b></span>
     <span class="exam-chip">选词填空 <b>${clozeDone}/10</b></span>
+    <span class="exam-chip">仔细阅读 <b>${carefulDone}/10</b></span>
     <span class="exam-chip">写作提纲 <b>${state.outline.trim() ? "已写" : "未写"}</b></span>
     <span class="exam-chip">翻译草稿 <b>${state.translation.trim() ? "已写" : "未写"}</b></span>`;
 }
@@ -122,6 +131,7 @@ function render() {
   else if (state.tab === "listening") root.innerHTML = renderListening();
   else if (state.tab === "matching") root.innerHTML = renderMatching();
   else if (state.tab === "cloze") root.innerHTML = renderCloze();
+  else if (state.tab === "careful") root.innerHTML = renderCareful();
   else root.innerHTML = renderTranslation();
   bindTabEvents();
   renderProgress();
@@ -265,6 +275,52 @@ function clozeMarkup(text, bank) {
   });
 }
 
+function renderCareful() {
+  const c = state.data.careful;
+  return `<div class="exam-note"><strong>定位：</strong>${esc(c.note)}</div>
+    <details class="exam-collapse"><summary>展开：五步流程 / 六类标记 / 12 条判据 / 策略自检</summary><div>
+      <h3>五步流程</h3>${table(c.steps, ["步", "时间", "动作", "具体做什么"])}
+      <h3>六类标记</h3>${table(c.marks, ["#", "标什么", "信号", "命题强度"])}
+      <h3>12 条硬判据</h3>${table(c.rules, ["#", "判据"])}
+      <h3>策略自检</h3>${table(c.selfCheck, ["自检项", "结论", "说明"])}
+    </div></details>
+    <div class="careful-layout">
+      <div class="careful-passages">
+        ${c.passages.map((p) => `<article class="careful-passage">
+          <div class="exam-kicker">${esc(p.label)}</div>
+          <h2>${esc(p.title)}</h2>
+          ${p.paragraphs.map((para) => `<p>${esc(para)}</p>`).join("")}
+        </article>`).join("")}
+      </div>
+      <div class="careful-questions">
+        <article class="exam-card">
+          <div class="exam-kicker">46–55 · 10 题</div>
+          <h2>仔细阅读</h2>
+          ${c.passages.map((p) => `
+            <div class="careful-group">${esc(p.label)}</div>
+            ${p.questions.map((q) => `
+              <div class="careful-q" data-q="${esc(q.id)}">
+                <div class="careful-q-head"><span class="match-num">${esc(q.id)}.</span><p class="match-text">${esc(q.text)}</p></div>
+                <div class="careful-options">
+                  ${q.options.map((o) => `<label class="careful-option" data-option="${esc(o.letter)}">
+                    <input type="radio" name="careful-${esc(q.id)}" value="${esc(o.letter)}" ${state.careful[q.id] === o.letter ? "checked" : ""}>
+                    <span><b>${esc(o.letter)}</b>${esc(o.text)}</span>
+                  </label>`).join("")}
+                </div>
+                <div class="match-feedback" data-feedback="${esc(q.id)}"></div>
+              </div>`).join("")}
+          `).join("")}
+          <div class="exam-actions">
+            <button type="button" class="exam-btn primary" id="submitCareful">提交</button>
+            <button type="button" class="exam-btn" id="revealCareful">显示答案</button>
+          </div>
+          <div id="carefulResult" class="cloze-result"></div>
+        </article>
+        ${diagnosisCard(c.diagnosis)}
+      </div>
+    </div>`;
+}
+
 function renderTranslation() {
   const t = state.data.translation;
   const checks = [
@@ -350,6 +406,25 @@ function bindTabEvents() {
     $("#submitCloze")?.addEventListener("click", () => gradeCloze(false));
     $("#revealCloze")?.addEventListener("click", () => gradeCloze(true));
     if (state.clozeSubmitted) restoreClozeMarks();
+  }
+
+  if (state.tab === "careful") {
+    $$(".careful-option input").forEach((input) => {
+      input.addEventListener("change", () => {
+        const qid = input.name.replace("careful-", "");
+        state.careful[qid] = input.value;
+        state.carefulSubmitted = false;
+        saveState();
+        renderProgress();
+        const card = input.closest(".careful-q");
+        $$(".careful-option", card).forEach((el) => el.classList.remove("correct", "wrong"));
+        const fb = $(`[data-feedback="${qid}"]`);
+        if (fb) { fb.textContent = ""; fb.className = "match-feedback"; }
+      });
+    });
+    $("#submitCareful")?.addEventListener("click", () => gradeCareful(false));
+    $("#revealCareful")?.addEventListener("click", () => gradeCareful(true));
+    if (state.carefulSubmitted) restoreCarefulMarks();
   }
 
   if (state.tab === "translation") {
@@ -512,6 +587,69 @@ function restoreClozeMarks() {
   });
   $("#clozeResult").className = "cloze-result";
   $("#clozeResult").textContent = `上次得分 ${score} / 10`;
+}
+
+function gradeCareful(reveal) {
+  const c = state.data.careful;
+  let score = 0;
+  c.passages.forEach((p) => {
+    p.questions.forEach((q) => {
+      const inputs = $$(`input[name="careful-${q.id}"]`);
+      if (reveal) {
+        const target = inputs.find((x) => x.value === q.answer);
+        if (target) target.checked = true;
+        state.careful[q.id] = q.answer;
+      }
+      const checked = inputs.find((x) => x.checked);
+      const choice = checked?.value || "";
+      const ok = choice === q.answer;
+      if (ok) score += 1;
+      const card = $(`.careful-q[data-q="${q.id}"]`);
+      if (card) {
+        $$(".careful-option", card).forEach((label) => {
+          const val = label.dataset.option;
+          label.classList.toggle("correct", val === q.answer);
+          label.classList.toggle("wrong", Boolean(choice) && val === choice && !ok);
+        });
+      }
+      const fb = $(`[data-feedback="${q.id}"]`);
+      if (fb) {
+        fb.className = `match-feedback ${ok ? "ok" : "bad"}`;
+        fb.textContent = ok ? `✓ ${q.answer}` : `✗ 正确答案 ${q.answer} · ${q.evidence}`;
+      }
+    });
+  });
+  state.carefulSubmitted = true;
+  saveState();
+  $("#carefulResult").className = `cloze-result ${score === 10 ? "ok" : "bad"}`;
+  $("#carefulResult").textContent = `得分 ${score} / 10${reveal ? "（已显示答案）" : ""}`;
+}
+
+function restoreCarefulMarks() {
+  const c = state.data.careful;
+  let score = 0;
+  c.passages.forEach((p) => {
+    p.questions.forEach((q) => {
+      const checked = $(`input[name="careful-${q.id}"]:checked`);
+      if (!checked) return;
+      const ok = checked.value === q.answer;
+      if (ok) score += 1;
+      const card = $(`.careful-q[data-q="${q.id}"]`);
+      if (card) {
+        $$(".careful-option", card).forEach((label) => {
+          label.classList.toggle("correct", label.dataset.option === q.answer);
+          label.classList.toggle("wrong", label.dataset.option === checked.value && !ok);
+        });
+      }
+      const fb = $(`[data-feedback="${q.id}"]`);
+      if (fb) {
+        fb.className = `match-feedback ${ok ? "ok" : "bad"}`;
+        fb.textContent = ok ? `✓ ${q.answer}` : `✗ 正确答案 ${q.answer}`;
+      }
+    });
+  });
+  $("#carefulResult").className = "cloze-result";
+  $("#carefulResult").textContent = `上次得分 ${score} / 10`;
 }
 
 async function init() {

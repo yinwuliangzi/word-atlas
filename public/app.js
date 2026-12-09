@@ -5,6 +5,7 @@ const state = {
   scopes: [],
   featured: [],
   demoMode: true,
+  staticMode: false,
   demoWords: [],
   model: "demo",
   total: 0,
@@ -294,7 +295,12 @@ function updateMode() {
   const pill = $("#modePill");
   const note = $("#modeNote");
   const footer = $("#footerModel");
-  if (state.demoMode) {
+  if (state.staticMode) {
+    pill.classList.add("live");
+    pill.innerHTML = `<i></i><span>离线词库</span>`;
+    note.textContent = `静态版 · ${state.total} 条词/词组 · 不调用 API`;
+    footer.textContent = "STATIC / CET-4";
+  } else if (state.demoMode) {
     pill.classList.remove("live");
     pill.innerHTML = `<i></i><span>演示模式</span>`;
     const names = state.demoWords.map((w) => `<b>${esc(w.word)}</b>`).join(" / ");
@@ -1562,9 +1568,13 @@ function entryToMarkdown(entry) {
 }
 
 function setSearchMode(mode) {
+  if (state.staticMode) mode = "basic";
   state.searchMode = mode === "full" ? "full" : "basic";
   localStorage.setItem("wa:searchMode", state.searchMode);
-  $$("#searchMode [data-search-mode]").forEach((b) => b.classList.toggle("active", b.dataset.searchMode === state.searchMode));
+  $$("#searchMode [data-search-mode]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.searchMode === state.searchMode);
+    if (state.staticMode && b.dataset.searchMode === "full") b.classList.add("hidden");
+  });
   const label = $("#generateBtn span");
   if (label) label.textContent = state.searchMode === "full" ? "开始解剖" : "查看词条";
 }
@@ -1590,6 +1600,12 @@ function renderStaticEntry(payload) {
     card.topic ? badge(card.topic, "green") : "",
     payload.hasFull ? badge("已有完整解剖", "accent") : badge("基础卡", "gold"),
   ].join("");
+  const fullButton = (!state.staticMode || payload.hasFull)
+    ? `<button type="button" class="primary-btn" id="staticFull">${payload.hasFull ? "打开完整解剖" : "生成完整解剖"}</button>`
+    : "";
+  const note = state.staticMode
+    ? "静态版：这是预置词汇卡，不调用模型。背单词、测验、生词本都能直接用；完整 12 层解剖只对已缓存词条开放。"
+    : "这是预置词汇卡，不调用模型。5,829 条四级词/词组都已带释义；音标、例句、词根、同义和主题有就一并预置，没有的留空。背单词、测验、生词本都能直接用。完整 12 层解剖需要 AI 生成，第一次约 2–3 分钟。";
   $("#staticBody").innerHTML = `
     <div class="static-grid">
       <div class="static-cell"><span class="mini-label">音标</span><strong>${esc(card.phon || "—")}</strong></div>
@@ -1602,9 +1618,9 @@ function renderStaticEntry(payload) {
       <div class="static-cell"><span class="mini-label">同义</span><strong>${esc(card.syn || "无")}</strong></div>
       <div class="static-cell"><span class="mini-label">主题</span><strong>${esc(card.topic || "无")}</strong></div>
     </div>
-    <div class="static-note"><strong>这是预置词汇卡，不调用模型。</strong><br>5,829 条四级词/词组都已带释义；音标、例句、词根、同义和主题有就一并预置，没有的留空。背单词、测验、生词本都能直接用。完整 12 层解剖需要 AI 生成，第一次约 2–3 分钟。</div>
+    <div class="static-note"><strong>预置词汇卡。</strong><br>${note}</div>
     <div class="static-actions">
-      <button type="button" class="primary-btn" id="staticFull">${payload.hasFull ? "打开完整解剖" : "生成完整解剖"}</button>
+      ${fullButton}
       <button type="button" class="ghost-btn" id="staticStudy">顺序背词</button>
       <button type="button" class="ghost-btn" id="staticQuiz">测验这个词</button>
     </div>`;
@@ -1839,7 +1855,8 @@ function bindStaticEvents() {
     } else {
       closeModal("wordbookOverlay");
       $("#wordInput").value = word;
-      generate(word, { scope });
+      if (state.staticMode) showBasic(word, { scope });
+      else generate(word, { scope });
     }
   });
   $("#starResult").addEventListener("click", () => {
@@ -1902,6 +1919,7 @@ async function init() {
     const data = await fetchJson("/api/words");
     state.scopes = data.scopes || [];
     state.demoMode = Boolean(data.demoMode);
+    state.staticMode = Boolean(data.staticMode);
     state.demoWords = (data.demoWords || []).map((w) => typeof w === "string" ? { word: w, scope: "c4" } : w);
     state.model = data.model || "demo";
     state.total = data.total || state.scopes.reduce((n, s) => n + (s.count || 0), 0);
