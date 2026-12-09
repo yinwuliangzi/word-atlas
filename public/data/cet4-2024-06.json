@@ -1,0 +1,1082 @@
+{
+  "id": "cet4-2024-06-set1",
+  "title": "2024 年 6 月 · 四级第一套",
+  "subtitle": "写作 / 听力 / 长篇阅读 / 选词填空 / 翻译 · 除仔细阅读",
+  "source": "https://www.tccu.edu.cn/jcb/2025/0609/c1832a49751/page.htm",
+  "note": "真题文本来自公开整理页；答案与译文为学习推导，非官方答案。听力部分只有选项，没有音频、原文和答案。",
+  "writing": {
+    "prompt": "Suppose your university is seeking students’ opinions on whether university libraries should be open to the public. You are now to write an essay to express your view. You will have 30 minutes for the task. You should write at least 120 words but no more than 180 words.",
+    "type": "开放式 · 对立观点",
+    "topic": "public access to university libraries",
+    "points": [
+      "支持：资源充分利用 / 终身学习",
+      "反对：挤占学生座位 / 破坏安静环境",
+      "我的立场：有条件开放 + 管理措施"
+    ],
+    "model": [
+      "Recently, whether university libraries should be open to the public has sparked heated debate. Some people argue that public access can make full use of library resources and promote lifelong learning. Others worry that it may take seats away from students and disturb the quiet study environment.",
+      "From my perspective, university libraries should be open to the public in a controlled way. First, a university is not an isolated island; sharing its books and databases with local residents benefits society as a whole. Second, public readers can bring new ideas and make the campus more open. However, priority should be given to students. The library can reserve most seats for them, issue a limited number of visitor cards, and keep quiet reading rooms separate.",
+      "In conclusion, public access is desirable as long as it is managed properly. With reasonable rules, the library can serve both students and the community without sacrificing its core mission."
+    ],
+    "diagnosis": {
+      "fork": "渐构（新题）+ 继承（模板/功能句）",
+      "io": "题干话题/形式 → 120–180 词三段文",
+      "key": "话题词 / 三个要点 / 明确立场句",
+      "check": "写完后只查三件事：话题词出现、三段功能不重复、末段有立场。"
+    }
+  },
+  "listening": {
+    "note": "只有选项，没有音频、原文和答案。这一页只做预读 + 选项结构 + 信号词训练。",
+    "sections": [
+      {
+        "title": "Section A · 新闻",
+        "questions": [
+          {
+            "id": "1",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Due to a fire alarm in their apartments."
+              },
+              {
+                "letter": "B",
+                "text": "Because of the smoke and heat damage."
+              },
+              {
+                "letter": "C",
+                "text": "Due to the water used to extinguish the flames."
+              },
+              {
+                "letter": "D",
+                "text": "Because of the collapse of the three-story building."
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Investigating the cause of the incident."
+              },
+              {
+                "letter": "B",
+                "text": "Helping search for the suspect of the crime."
+              },
+              {
+                "letter": "C",
+                "text": "Rescuing the businessmen trapped in the building."
+              },
+              {
+                "letter": "D",
+                "text": "Checking town records for the property developer."
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "options": [
+              {
+                "letter": "A",
+                "text": "It plays a less important role in one’s health than nutrient intake."
+              },
+              {
+                "letter": "B",
+                "text": "It impacts people’s health to a lesser degree than sun exposure."
+              },
+              {
+                "letter": "C",
+                "text": "It is associated with people’s mental health conditions."
+              },
+              {
+                "letter": "D",
+                "text": "It is linked with older adults’symptoms of depression."
+              }
+            ]
+          },
+          {
+            "id": "4",
+            "options": [
+              {
+                "letter": "A",
+                "text": "It was indefinite."
+              },
+              {
+                "letter": "B",
+                "text": "It was systematic."
+              },
+              {
+                "letter": "C",
+                "text": "It was straightforward."
+              },
+              {
+                "letter": "D",
+                "text": "It was insignificant."
+              }
+            ]
+          },
+          {
+            "id": "5",
+            "options": [
+              {
+                "letter": "A",
+                "text": "It has helped solve several murder cases."
+              },
+              {
+                "letter": "B",
+                "text": "It has become a star office dog in Beijing."
+              },
+              {
+                "letter": "C",
+                "text": "It has surpassed its mother in performance."
+              },
+              {
+                "letter": "D",
+                "text": "It has done better than naturally born dogs."
+              }
+            ]
+          },
+          {
+            "id": "6",
+            "options": [
+              {
+                "letter": "A",
+                "text": "To speed up investigation into criminal cases."
+              },
+              {
+                "letter": "B",
+                "text": "To test the feasibility of cloning technology."
+              },
+              {
+                "letter": "C",
+                "text": "To cut down training expenses."
+              },
+              {
+                "letter": "D",
+                "text": "To reduce their training time."
+              }
+            ]
+          },
+          {
+            "id": "7",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Cloning is too complicated a process."
+              },
+              {
+                "letter": "B",
+                "text": "The technology is yet to be accepted."
+              },
+              {
+                "letter": "C",
+                "text": "Cloning is ethically controversial."
+              },
+              {
+                "letter": "D",
+                "text": "The technology is too expensive."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Section B · 长对话",
+        "questions": [
+          {
+            "id": "8",
+            "options": [
+              {
+                "letter": "A",
+                "text": "He read it somewhere online."
+              },
+              {
+                "letter": "B",
+                "text": "He heard about it from a coworker."
+              },
+              {
+                "letter": "C",
+                "text": "He read an article reviewing it."
+              },
+              {
+                "letter": "D",
+                "text": "He watched a TV series based on it."
+              }
+            ]
+          },
+          {
+            "id": "9",
+            "options": [
+              {
+                "letter": "A",
+                "text": "His publications."
+              },
+              {
+                "letter": "B",
+                "text": "His first book."
+              },
+              {
+                "letter": "C",
+                "text": "His address."
+              },
+              {
+                "letter": "D",
+                "text": "His name."
+              }
+            ]
+          },
+          {
+            "id": "10",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Collect a lot more data."
+              },
+              {
+                "letter": "B",
+                "text": "Relax a bit less often."
+              },
+              {
+                "letter": "C",
+                "text": "Clarify many new concepts."
+              },
+              {
+                "letter": "D",
+                "text": "Read more reference books."
+              }
+            ]
+          },
+          {
+            "id": "11",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Find out the show’s most interesting episodes."
+              },
+              {
+                "letter": "B",
+                "text": "Watch the series together with the woman."
+              },
+              {
+                "letter": "C",
+                "text": "Get an e-copy of the book to read."
+              },
+              {
+                "letter": "D",
+                "text": "Check to see when the show starts."
+              }
+            ]
+          },
+          {
+            "id": "12",
+            "options": [
+              {
+                "letter": "A",
+                "text": "To check the prices of his farm produce."
+              },
+              {
+                "letter": "B",
+                "text": "To ask the way to the Newcastle City Hall."
+              },
+              {
+                "letter": "C",
+                "text": "To inquire about the vegetarian food festival."
+              },
+              {
+                "letter": "D",
+                "text": "To seek the man’s help with her work on the farm."
+              }
+            ]
+          },
+          {
+            "id": "13",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Bakers."
+              },
+              {
+                "letter": "B",
+                "text": "Vendors."
+              },
+              {
+                "letter": "C",
+                "text": "Vegetarians."
+              },
+              {
+                "letter": "D",
+                "text": "Organisers."
+              }
+            ]
+          },
+          {
+            "id": "14",
+            "options": [
+              {
+                "letter": "A",
+                "text": "The issuing of certificates to vendors."
+              },
+              {
+                "letter": "B",
+                "text": "The completion of the baking task."
+              },
+              {
+                "letter": "C",
+                "text": "The festival they are organising."
+              },
+              {
+                "letter": "D",
+                "text": "The deadline for application."
+              }
+            ]
+          },
+          {
+            "id": "15",
+            "options": [
+              {
+                "letter": "A",
+                "text": "The closing date of submission."
+              },
+              {
+                "letter": "B",
+                "text": "The website of his company."
+              },
+              {
+                "letter": "C",
+                "text": "The details of the ceremony."
+              },
+              {
+                "letter": "D",
+                "text": "The organiser’s address."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Section C · 篇章",
+        "questions": [
+          {
+            "id": "16",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Most scenic sites have been closed."
+              },
+              {
+                "letter": "B",
+                "text": "Access to official campsites is limited."
+              },
+              {
+                "letter": "C",
+                "text": "Health experts advise going outdoors."
+              },
+              {
+                "letter": "D",
+                "text": "People have more time during the summer."
+              }
+            ]
+          },
+          {
+            "id": "17",
+            "options": [
+              {
+                "letter": "A",
+                "text": "It is strongly opposed by nearby residents."
+              },
+              {
+                "letter": "B",
+                "text": "It leads to much waste of public money."
+              },
+              {
+                "letter": "C",
+                "text": "It has caused environmental concerns."
+              },
+              {
+                "letter": "D",
+                "text": "It has created conflicts among campers."
+              }
+            ]
+          },
+          {
+            "id": "18",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Look for open land in Scotland."
+              },
+              {
+                "letter": "B",
+                "text": "Leave no trace of their camping."
+              },
+              {
+                "letter": "C",
+                "text": "Avoid getting close to wilderness."
+              },
+              {
+                "letter": "D",
+                "text": "Ask for permission from authorities."
+              }
+            ]
+          },
+          {
+            "id": "19",
+            "options": [
+              {
+                "letter": "A",
+                "text": "They outcompete mythical creatures."
+              },
+              {
+                "letter": "B",
+                "text": "They usually mind their own business."
+              },
+              {
+                "letter": "C",
+                "text": "They truly exist in the Amazon region."
+              },
+              {
+                "letter": "D",
+                "text": "They resemble alarmingly large snakes."
+              }
+            ]
+          },
+          {
+            "id": "20",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Scar tissue from dolphins’fighting."
+              },
+              {
+                "letter": "B",
+                "text": "Skin infection from water pollution."
+              },
+              {
+                "letter": "C",
+                "text": "Unhealed wounds from snake bites."
+              },
+              {
+                "letter": "D",
+                "text": "Swimming along in seasonal floods."
+              }
+            ]
+          },
+          {
+            "id": "21",
+            "options": [
+              {
+                "letter": "A",
+                "text": "It has been shrinking at an astonishing pace."
+              },
+              {
+                "letter": "B",
+                "text": "It has been placed under international protection."
+              },
+              {
+                "letter": "C",
+                "text": "It has been appealing to both freshwater and sea dolphins."
+              },
+              {
+                "letter": "D",
+                "text": "It has been abandoned as a battleground for male dolphins."
+              }
+            ]
+          },
+          {
+            "id": "22",
+            "options": [
+              {
+                "letter": "A",
+                "text": "About 58% of young adults call parental support the new normal."
+              },
+              {
+                "letter": "B",
+                "text": "Most adult children enjoy increasing sources of financial support."
+              },
+              {
+                "letter": "C",
+                "text": "A full 70% of the young adults cannot afford to buy a car by themselves."
+              },
+              {
+                "letter": "D",
+                "text": "Most early adults cannot sustain their lifestyles without parental support."
+              }
+            ]
+          },
+          {
+            "id": "23",
+            "options": [
+              {
+                "letter": "A",
+                "text": "It renders them dependent."
+              },
+              {
+                "letter": "B",
+                "text": "It causes them to lose dignity."
+              },
+              {
+                "letter": "C",
+                "text": "It makes them mentally immature."
+              },
+              {
+                "letter": "D",
+                "text": "It hinders them from getting ahead."
+              }
+            ]
+          },
+          {
+            "id": "24",
+            "options": [
+              {
+                "letter": "A",
+                "text": "It challenges one’s willpower."
+              },
+              {
+                "letter": "B",
+                "text": "It results from education."
+              },
+              {
+                "letter": "C",
+                "text": "It calls for due assistance."
+              },
+              {
+                "letter": "D",
+                "text": "It defines adulthood."
+              }
+            ]
+          },
+          {
+            "id": "25",
+            "options": [
+              {
+                "letter": "A",
+                "text": "Current lifestyles."
+              },
+              {
+                "letter": "B",
+                "text": "Poor budgeting."
+              },
+              {
+                "letter": "C",
+                "text": "College loans."
+              },
+              {
+                "letter": "D",
+                "text": "Emergency expenses."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "preview": [
+      [
+        "Q1",
+        "都在说原因",
+        "Why...?",
+        "because / due to / reason"
+      ],
+      [
+        "Q2",
+        "都在说正在做什么",
+        "What are they doing?",
+        "动词短语；新闻主体"
+      ],
+      [
+        "Q3",
+        "都在说对健康的影响",
+        "What is the finding?",
+        "研究结论 / associated with"
+      ],
+      [
+        "Q4",
+        "都在评价某件事的性质",
+        "How is it described?",
+        "形容词；转折后"
+      ],
+      [
+        "Q5",
+        "都在说这只狗的成绩",
+        "What has it done?",
+        "完成时；比较"
+      ],
+      [
+        "Q6",
+        "都是 To do 目的",
+        "Why did they do it?",
+        "to / in order to"
+      ],
+      [
+        "Q7",
+        "都在说克隆的问题",
+        "What is the concern?",
+        "转折 / 负面评价"
+      ]
+    ],
+    "emptyWords": [
+      [
+        "it / this / that / they / them",
+        "指代太泛，不能区分选项"
+      ],
+      [
+        "what he says",
+        "没有内容"
+      ],
+      [
+        "thing / incident",
+        "类别词"
+      ],
+      [
+        "people",
+        "范围太大"
+      ],
+      [
+        "factor",
+        "空泛"
+      ],
+      [
+        "involved / concerned",
+        "修饰语，不承载信息"
+      ],
+      [
+        "many / various / multiple",
+        "数量模糊"
+      ],
+      [
+        "do / do so",
+        "动作空泛"
+      ],
+      [
+        "help",
+        "方向不明"
+      ],
+      [
+        "impact",
+        "影响可好可坏"
+      ],
+      [
+        "action / activity",
+        "类别词"
+      ],
+      [
+        "adopt / use",
+        "动作空泛"
+      ],
+      [
+        "avoid / prevent",
+        "只给方向，不给内容"
+      ]
+    ],
+    "priority": [
+      [
+        "1",
+        "共同点",
+        "四个选项都指向同一方向时，先定方向"
+      ],
+      [
+        "2",
+        "全面（改写 > 原词）",
+        "概括、抽象、改写过的选项优先"
+      ],
+      [
+        "3",
+        "题型特征",
+        "问原因听 because，问影响听 affect"
+      ],
+      [
+        "4",
+        "重复 3 次",
+        "同一信息反复出现"
+      ],
+      [
+        "5",
+        "近义选后",
+        "两个近义选项，后出现的更可能"
+      ],
+      [
+        "6",
+        "并列全错",
+        "并列结构里出现绝对化/全称，常错"
+      ],
+      [
+        "7",
+        "最早/最晚",
+        "Section A 选最早；Section B/C 选最晚"
+      ]
+    ],
+    "diagnosis": {
+      "fork": "渐构（没听过的音频）+ 继承（预读/信号词方法）",
+      "io": "只播一次的音频 + 选项 → 一个字母",
+      "key": "预读缩范围 / 预判问法 / 信号词 / 仲裁",
+      "check": "能不能说出这个选项为什么比其他三个更全面、更具体；说不出来就回预读。"
+    }
+  },
+  "matching": {
+    "title": "Why Do Americans Work So Much?",
+    "paragraphs": [
+      {
+        "letter": "A",
+        "text": "How will we all keep busy when we only have to work 15 hours a week? That was the question that worried the British economist John Maynard Keynes when he wrote his short essay “Economic Possibilities for Our Grandchildren” in 1930. Over the next century, he predicted, the economy would become so productive that people would barely need to work at all. For a while, it looked like Keynes was right. In 1930 the average working week was 47 hours in the United States. But by 1970, the number of hours Americans worked on average had fallen to slightly less than 39."
+      },
+      {
+        "letter": "B",
+        "text": "But then something changed. Instead of continuing to decline, the duration of the working week remained stable. It has stayed at just below 40 hours for nearly five decades. So what happened? Why are people working just as much today as in 1970?"
+      },
+      {
+        "letter": "C",
+        "text": "There would be no mystery in this if Keynes had been wrong about the power of technology to increase the economy’s productivity, which he thought would lead to a standard of living “between four and eight times as high as it is today.” But Keynes got that right: Technology has made the economy massively more productive. According to Benjamin M.Friedman, an economist at Harvard, the U.S. economy is right on track to reach Keynes’s eight-fold (八倍) multiple by 2029. That is a century after the last data Keynes would have had access to."
+      },
+      {
+        "letter": "D",
+        "text": "In a new paper, Friedman tries to figure out why that increased productivity has not translated into increased leisure time. Perhaps people just never feel materially satisfied, always wanting more money to buy the next new thing. This is a theory that appeals to many economists. “This argument is, at best, far from sufficient,” he writes. If that were the case, why did the duration of the working week decline in the first place?"
+      },
+      {
+        "letter": "E",
+        "text": "Another theory Friedman considers is that, in an era of ever fewer settings that provide effective opportunities for personal connections and relationships, people may place more value on the socializing that happens at work. There is support for this theory. Many people today consider colleagues as friends. But Friedman argues that the evidence for this theory is far from conclusive. Many workers report that they would like to spend more time with family, rather than at work. Furthermore, this theory cannot explain the change in trend in the U.S. working week in the 1970s."
+      },
+      {
+        "letter": "F",
+        "text": "A third possibility proves more convincing for Friedman. That is: American inequality means that the gains of increasing productivity are not widely shared by everyone. In other words, most Americans are too poor to work less. Unlike the other two explanations Friedman considers, this one fits chronologically (按年代). Inequality declined in America during the period following World War II, along with the duration of the working week. But since the early 1970s it has risen dramatically."
+      },
+      {
+        "letter": "G",
+        "text": "Keynes’s prediction of a shorter working week rests on the idea that the standard of living would continue rising for everyone. But Friedman says that this is not what has happened. Although Keynes’s eight-fold figure holds up for the economy as a whole, it is not at all the case for the median (中位数的) American worker. For them, output by 2029 is likely to be around 3.5 times what it was when Keynes was writing. This is a bit below his four-to eight-fold predicted range."
+      },
+      {
+        "letter": "H",
+        "text": "This can be seen in the median worker’s income over this time period, complete with a shift in 1973 that fits in precisely with when the working week stopped shrinking. According to Friedman, between 1947 and 1973 the average hourly wage for normal workers (those who were not in management roles) in private industries other than agriculture nearly doubled in terms of what their money could buy. But by 2013 the average hourly wage for ordinary workers had fallen 5 percent from the 1973 level in terms of actual purchasing power. Thus, though American incomes may have gone up since 1973, the amount that American workers can actually buy with their money has gone down. For most Americans, then, the magic of increasing productivity stopped working around 1973. Thus, they had to keep working just as much in order to maintain their standard of living."
+      },
+      {
+        "letter": "I",
+        "text": "What Keynes predicted was a very optimistic version of what economists call technological unemployment. This is the idea that less labor will be necessary because machines can do so much. In Keynes’s vision, the resulting unemployment would be distributed more or less evenly across society in the form of increased leisure. But Friedman says that, for Americans, reality is much darker. Americans now have a labor market in which millions of people—those with fewer skills and less education—are seeking whatever poorly paid work they can get. This is confirmed by a recent poll that found that, for half of hourly workers, their top concern is not that they work too much but that they work too lit t l e. This is most likely not because they like their jobs so much. Rather, we can assume it is because they need the money."
+      },
+      {
+        "letter": "J",
+        "text": "This explanation leaves an important question. If the very rich—the workers who have reaped above-average gains from the increased productivity since Keynes’s time—can afford to work less, why do they continue to work so much? (Indeed, research has shown that the highest earners in America tend to work the most.) Friedman believes that for many top earners, work is a labor of love. They are doing work they care about and are interested in, and doing more of it is not necessarily a burden. For them, it may even be a pleasure. These top earners derive meaning from their jobs and work is an important part of how they think of themselves. And, of course, they are compensated for it at a level that makes it worth their while."
+      },
+      {
+        "letter": "K",
+        "text": "Friedman concludes that the prosperity (繁荣) Keynes predicted is here. After all, the economy as a whole has grown even more brilliantly than he expected. But for most Americans, that prosperity is nowhere to be seen. And, as a result, neither are those shorter working weeks."
+      }
+    ],
+    "statements": [
+      {
+        "id": "36",
+        "text": "Some people view socializing at the workplace as a chance to develop personal relationships.",
+        "answer": "E",
+        "evidence": "E 段：Many people today consider colleagues as friends. / the socializing that happens at work"
+      },
+      {
+        "id": "37",
+        "text": "As ordinary American workers’average hourly pay had decreased despite increasing productivity, they had to work just as many hours as before to keep their living standards.",
+        "answer": "H",
+        "evidence": "H 段：the amount that American workers can actually buy ... has gone down. Thus, they had to keep working just as much..."
+      },
+      {
+        "id": "38",
+        "text": "American workers’average weekly working time has not changed for nearly half a century.",
+        "answer": "B",
+        "evidence": "B 段：It has stayed at just below 40 hours for nearly five decades."
+      },
+      {
+        "id": "39",
+        "text": "Friedman believes inequality in the U.S. largely explains why increasing productivity has not resulted in reduced working hours.",
+        "answer": "F",
+        "evidence": "F 段：American inequality means that the gains of increasing productivity are not widely shared by everyone."
+      },
+      {
+        "id": "40",
+        "text": "Many economists assume people’s thirst for material things has prevented them from enjoying more leisure time.",
+        "answer": "D",
+        "evidence": "D 段：Perhaps people just never feel materially satisfied ... This is a theory that appeals to many economists."
+      },
+      {
+        "id": "41",
+        "text": "An economist’s prediction about a shorter average working week seemed to be correct for a time in the 20 th century.",
+        "answer": "A",
+        "evidence": "A 段：For a while, it looked like Keynes was right. ... by 1970 ... fallen to slightly less than 39."
+      },
+      {
+        "id": "42",
+        "text": "In the U.S. labor market, the primary concern of people with less schooling and fewer skills is to secure any employment even if it is low-paid.",
+        "answer": "I",
+        "evidence": "I 段：those with fewer skills and less education—are seeking whatever poorly paid work they can get."
+      },
+      {
+        "id": "43",
+        "text": "Keynes was right in predicting that technology would make the economy much more productive.",
+        "answer": "C",
+        "evidence": "C 段：Technology has made the economy massively more productive."
+      },
+      {
+        "id": "44",
+        "text": "Many of the highest earners have a keen interest in and love for what they are doing.",
+        "answer": "J",
+        "evidence": "J 段：for many top earners, work is a labor of love ... doing work they care about"
+      },
+      {
+        "id": "45",
+        "text": "According to Keynes, there would be a shorter working week with everyone’s standard of living continuing to rise.",
+        "answer": "G",
+        "evidence": "G 段：Keynes’s prediction of a shorter working week rests on the idea that the standard of living would continue rising for everyone."
+      }
+    ],
+    "summary": [
+      [
+        "A",
+        "Keynes 预测工时缩短；1930–1970 确实下降",
+        "41"
+      ],
+      [
+        "B",
+        "1970 后工时不再下降，停在 40 小时左右",
+        "38"
+      ],
+      [
+        "C",
+        "技术/生产率确实大幅提高，Keynes 这点说对了",
+        "43"
+      ],
+      [
+        "D",
+        "解释一：人永远想要更多物质；Friedman 认为不充分",
+        "40"
+      ],
+      [
+        "E",
+        "解释二：工作提供社交；证据不足，解释不了 1970 转折",
+        "36"
+      ],
+      [
+        "F",
+        "解释三：不平等，生产率收益没有广泛分享",
+        "39"
+      ],
+      [
+        "G",
+        "Keynes 假设生活水平持续上升；中位工人没有",
+        "45"
+      ],
+      [
+        "H",
+        "中位工人实际购买力下降，所以必须继续工作",
+        "37"
+      ],
+      [
+        "I",
+        "技术性失业；低学历者找不到足够工作",
+        "42"
+      ],
+      [
+        "J",
+        "高收入者为什么还工作：热爱/意义",
+        "44"
+      ],
+      [
+        "K",
+        "结论：整体繁荣，但多数人没享受到；短工时没出现",
+        "—"
+      ]
+    ],
+    "diagnosis": {
+      "fork": "渐构（新文章）+ 继承（定位口诀）",
+      "io": "A–K 长文 + 10 句 → 10 个段落字母",
+      "key": "唯一信息点 / 同义替换 / 舍得",
+      "check": "先勾题干主干，再读段落首末句；原词在 3 段以上出现，不是好搜索词。"
+    }
+  },
+  "cloze": {
+    "paragraphs": [
+      "It’s well known that physical exercise is beneficial not just to physical health but also to mental health. Yet whereas most countries have [[26]], evidence-backed guidelines on the type and intensity of exercise [[27]] for various physical health benefits, such guidelines do not yet exist for exercise and mood. This is [[28]] due to a lack of necessary evidence. However, a new systematic review brings us usefully up to-date on the current findings in this area.",
+      "Before [[29]] into some of the key take-aways, an important [[30]] made in the review is between aerobic exercise and anaerobic. The former [[31]] such things as walking, jogging and cycling and means exercising in such a way that your body is able to use oxygen to burn fat for energy. In contrast, anaerobic exercise—such as lifting heavy weights—is of such [[32]] intensity that your body does not have time to use oxygen to create energy and so instead it breaks down glucose (葡萄糖) in your blood or muscles.",
+      "Beginning first with the influence of exercise intensity on the mood benefits of aerobic exercise, the researchers, led by John Chan at Shenzhen University, found [[33]] results from 19 relevant studies. Some favoured higher intensity, others low, while seven studies found that intensity made no [[34]] to mood benefits.",
+      "In relation to the intensity of anaerobic exercise, however, the results were far clearer—the optimum (最佳选择) for improving mood is [[35]] intensity, perhaps because low intensity is too dull while high intensity is too unpleasant."
+    ],
+    "bank": [
+      [
+        "A",
+        "constitutes",
+        "v.",
+        "构成"
+      ],
+      [
+        "B",
+        "contradictory",
+        "adj.",
+        "矛盾的"
+      ],
+      [
+        "C",
+        "decision",
+        "n.",
+        "决定"
+      ],
+      [
+        "D",
+        "detailed",
+        "adj.",
+        "详细的"
+      ],
+      [
+        "E",
+        "difference",
+        "n.",
+        "差别"
+      ],
+      [
+        "F",
+        "dipping",
+        "v.-ing",
+        "浸入；浏览"
+      ],
+      [
+        "G",
+        "distinction",
+        "n.",
+        "区分"
+      ],
+      [
+        "H",
+        "falling",
+        "v.-ing / adj.",
+        "下降的"
+      ],
+      [
+        "I",
+        "involves",
+        "v.",
+        "包括"
+      ],
+      [
+        "J",
+        "moderate",
+        "adj.",
+        "中等的"
+      ],
+      [
+        "K",
+        "notified",
+        "v.-ed",
+        "通知"
+      ],
+      [
+        "L",
+        "partly",
+        "adv.",
+        "部分地"
+      ],
+      [
+        "M",
+        "required",
+        "v.-ed / adj.",
+        "需要的"
+      ],
+      [
+        "N",
+        "traditionally",
+        "adv.",
+        "传统上"
+      ],
+      [
+        "O",
+        "vigorous",
+        "adj.",
+        "剧烈的"
+      ]
+    ],
+    "answers": {
+      "26": "D",
+      "27": "M",
+      "28": "L",
+      "29": "F",
+      "30": "G",
+      "31": "I",
+      "32": "O",
+      "33": "B",
+      "34": "E",
+      "35": "J"
+    },
+    "reasons": {
+      "26": "detailed, evidence-backed guidelines：详细的、有证据支持的指南",
+      "27": "guidelines required for benefits：各种身体益处所需的指南",
+      "28": "This is partly due to：部分原因是",
+      "29": "Before dipping into：在浏览/深入之前",
+      "30": "an important distinction：一个重要区分",
+      "31": "The former involves：前者包括",
+      "32": "such vigorous intensity：如此剧烈的强度",
+      "33": "contradictory results：相互矛盾的结果",
+      "34": "made no difference：没有差别",
+      "35": "moderate intensity：中等强度"
+    },
+    "formulas": [
+      [
+        "1",
+        "to ___",
+        "动词原形"
+      ],
+      [
+        "2",
+        "by ___ / 介词 + ___",
+        "动词 -ing"
+      ],
+      [
+        "3",
+        "can / may / must / will ___",
+        "动词原形"
+      ],
+      [
+        "4",
+        "a/an (形容词) ___ of/in/on",
+        "单数名词"
+      ],
+      [
+        "5",
+        "___ and / or / but ___",
+        "前后词性一致"
+      ]
+    ],
+    "diagnosis": {
+      "fork": "渐构（新短文）+ 继承（词性规则/固定搭配）",
+      "io": "200–250 词短文 + 15 个词 → 10 个字母",
+      "key": "词性 / 配比 / 五大公式 / 形式",
+      "check": "先标词性，再选语义；选项的 -ed/-ing/-s 形态必须和空对得上，不能自己改词形。"
+    }
+  },
+  "translation": {
+    "source": "汉语中的“福”字 (the character fu) 表示幸福和好运，是中国传统文化中最常用的吉祥 (auspicious) 符号之一。人们通常将一个大大的福字写在红纸上，寓意期盼家庭幸福、社会安定、国家昌盛。春节贴福字是民间由来已久的习俗。为了欢庆春节，家家户户都会将福字贴在门上或墙上，表达对幸福生活的向往、对美好未来的期待。人们有时还将福字倒过来贴，表示幸福已到、好运已到。",
+    "reference": "The Chinese character “fu” means happiness and good luck and is one of the most commonly used auspicious symbols in traditional Chinese culture. People usually write a large “fu” on red paper, expressing the hope for family happiness, social stability and national prosperity. Posting the character at Spring Festival is a long-standing folk custom. To celebrate the festival, every household puts it on doors or walls to express their longing for a happy life and their expectation of a better future. Sometimes people even paste it upside down, suggesting that happiness and good luck have already arrived.",
+    "sentences": [
+      [
+        "“福”字表示幸福和好运，是……符号之一",
+        "The character fu means… and is one of…",
+        "用同位语/定语从句处理 auspicious"
+      ],
+      [
+        "人们通常将一个大大的福字写在红纸上，寓意……",
+        "People write a large fu on red paper, expressing…",
+        "expressing the hope for…"
+      ],
+      [
+        "春节贴福字是民间由来已久的习俗",
+        "Posting fu at Spring Festival is a long-standing folk custom",
+        "post / paste"
+      ],
+      [
+        "为了欢庆春节，家家户户都会将福字贴在门上或墙上，表达……",
+        "To celebrate…, every household puts it on doors or walls to express…",
+        "目的状语"
+      ],
+      [
+        "人们有时还将福字倒过来贴，表示幸福已到、好运已到",
+        "Sometimes people paste it upside down, suggesting that happiness and good luck have arrived",
+        "upside down; have arrived"
+      ]
+    ],
+    "diagnosis": {
+      "fork": "渐构（新段落）+ 继承（句型/逻辑词）",
+      "io": "中文段落 → 英文段落",
+      "key": "断句 / 难词降级 / 组装 / 四查",
+      "check": "主谓一致、时态统一、单复数、有没有漏译。"
+    }
+  }
+}
