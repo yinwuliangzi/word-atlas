@@ -8,7 +8,8 @@
   const jsonHeaders = { "content-type": "application/json; charset=utf-8" };
   let indexPromise = null;
   const scopePromises = new Map();
-  let fullPromise = null;
+  let fullIndexPromise = null;
+  const fullChunkPromises = new Map();
 
   function normalize(value) {
     return String(value || "").trim().toLowerCase();
@@ -45,11 +46,27 @@
     return scopePromises.get(scopeId);
   }
 
-  async function loadFull() {
-    if (!fullPromise) {
-      fullPromise = realFetch("./data/full-entries.json").then((res) => res.ok ? res.json() : {});
+  function safeWord(value) {
+    return String(value || "").trim().toLowerCase().replace(/[\\/]/g, "_");
+  }
+
+  async function loadFullIndex() {
+    if (!fullIndexPromise) {
+      fullIndexPromise = realFetch("./data/full/index.json").then((res) => res.ok ? res.json() : {});
     }
-    return fullPromise;
+    return fullIndexPromise;
+  }
+
+  async function loadFullEntry(item) {
+    const index = await loadFullIndex();
+    const key = `${item.scope}__${safeWord(item.word)}`;
+    const file = index[key];
+    if (!file) return null;
+    if (!fullChunkPromises.has(file)) {
+      fullChunkPromises.set(file, realFetch(`./data/${file}`).then((res) => res.ok ? res.json() : {}));
+    }
+    const chunk = await fullChunkPromises.get(file);
+    return chunk[key] || null;
   }
 
   function getScope(index, id) {
@@ -95,10 +112,6 @@
       brief: item.brief,
       pos: item.pos,
     }));
-  }
-
-  function cachedKey(item) {
-    return `${item.scope}__${normalize(item.word)}`;
   }
 
   function shuffle(list) {
@@ -199,7 +212,7 @@
           suggestions: suggestionsFor(index, c4, word, "c4", 8).map((w) => w.word),
         });
       }
-      const full = (await loadFull())[cachedKey(info)];
+      const full = await loadFullEntry(info);
       return json({ card: toCard(index, info), hasFull: Boolean(full), full: full?.entry || null });
     }
 
@@ -282,7 +295,7 @@
       const pool = await loadScope(scope);
       const info = pool.find((x) => normalize(x.word) === word);
       if (!info) return apiError(400, "OUT_OF_SCOPE", `“${word}” 不在当前词表中`);
-      const full = (await loadFull())[cachedKey(info)];
+      const full = await loadFullEntry(info);
       if (full) return json({ ...full, cached: true });
       return apiError(503, "STATIC_ONLY", "静态版只提供预置卡片；完整解剖只对已缓存词条开放。");
     }

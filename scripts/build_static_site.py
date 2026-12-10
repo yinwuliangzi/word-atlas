@@ -105,13 +105,33 @@ def main():
     if old_words.exists():
         old_words.unlink()
 
-    full = {}
+    full_index = {}
+    chunks = {}
+    full_dir = DOCS / "data" / "full"
+    if full_dir.exists():
+        shutil.rmtree(full_dir)
     for path in sorted((DATA / "cache").glob("*.json")):
         try:
-            full[path.stem] = json.loads(path.read_text(encoding="utf-8"))
+            payload = json.loads(path.read_text(encoding="utf-8"))
         except Exception:
-            pass
-    write(DOCS / "data" / "full-entries.json", json.dumps(full, ensure_ascii=False, indent=2))
+            continue
+        entry = payload.get("entry") or {}
+        if not entry:
+            continue
+        scope = entry.get("scope") or path.stem.split("__", 1)[0]
+        word = entry.get("word") or path.stem.split("__", 1)[1]
+        safe = word.lower().replace("/", "_").replace("\\", "_")
+        prefix = "".join(ch if ch.isalnum() else "_" for ch in safe[:2]).strip("_") or "_"
+        rel = f"full/{scope}/{prefix}.json"
+        chunks.setdefault(rel, {})[f"{scope}__{safe}"] = payload
+        full_index[f"{scope}__{safe}"] = rel
+
+    write(DOCS / "data" / "full" / "index.json", json.dumps(full_index, ensure_ascii=False, separators=(",", ":")))
+    for rel, chunk in chunks.items():
+        write(DOCS / "data" / rel, json.dumps(chunk, ensure_ascii=False, separators=(",", ":")))
+    old_full = DOCS / "data" / "full-entries.json"
+    if old_full.exists():
+        old_full.unlink()
 
     # ---------- PDFs ----------
     for name in ("cet4-2024-06.pdf", "cet4-2024-06-careful.pdf"):
@@ -123,7 +143,7 @@ def main():
     print("built", DOCS)
     print("index", (DOCS / "data" / "index.json").stat().st_size)
     print("c4", (DOCS / "data" / "c4.json").stat().st_size)
-    print("full entries", len(full))
+    print("full entries", len(full_index), "chunks", len(chunks))
     print("exam", (DOCS / "exam.html").stat().st_size)
 
 
