@@ -40,7 +40,7 @@ def main():
 
     write(DOCS / "static.css", """
 /* GitHub Pages static build: no accounts, no model generation UI. */
-#accountBtn, #methodBtn, #searchMode { display: none !important; }
+#accountBtn, #methodBtn, #settingsBtn, #searchMode { display: none !important; }
 #modeNote { color: var(--faint); }
 """.lstrip())
 

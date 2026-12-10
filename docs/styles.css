@@ -1148,6 +1148,30 @@ body.modal-open { overflow: hidden; }
 .account-sync { margin: 14px 0 18px; color: var(--muted); font-size: 12px; }
 .account-sync span { color: var(--green); }
 
+/* ---------- model settings ---------- */
+.settings-shell { width: min(560px, 100%); }
+.settings-mode { display: flex; gap: 4px; margin-top: 22px; }
+.settings-mode-btn {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: transparent;
+  padding: 9px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 9px;
+}
+.settings-mode-btn.active { border-color: var(--green); background: rgba(49, 91, 76, 0.08); color: var(--green); }
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.settings-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.settings-actions .primary-btn { min-height: 42px; }
+.settings-status-ok { color: var(--green); }
+.settings-status-bad { color: var(--accent-dark); }
+
+@media (max-width: 700px) {
+  .settings-grid { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 700px) {
   .overlay { padding: 0; align-items: stretch; }
   .overlay-shell { max-height: none; min-height: 100vh; border: 0; padding: 22px 18px 30px; }

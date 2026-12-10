@@ -6,6 +6,7 @@ const state = {
   featured: [],
   demoMode: true,
   staticMode: false,
+  offlineMode: localStorage.getItem("wa:offlineMode") === "1",
   demoWords: [],
   model: "demo",
   total: 0,
@@ -295,7 +296,12 @@ function updateMode() {
   const pill = $("#modePill");
   const note = $("#modeNote");
   const footer = $("#footerModel");
-  if (state.staticMode) {
+  if (state.offlineMode && !state.staticMode) {
+    pill.classList.remove("live");
+    pill.innerHTML = `<i></i><span>离线词库</span>`;
+    note.textContent = `离线模式 · ${state.total} 条基础卡 · 不调用模型`;
+    footer.textContent = "OFFLINE / 基础卡";
+  } else if (state.staticMode) {
     pill.classList.add("live");
     pill.innerHTML = `<i></i><span>离线词库</span>`;
     note.textContent = `静态版 · ${state.total} 条词/词组 · 不调用 API`;
@@ -1504,6 +1510,111 @@ function renderQuiz(selectedIndex = null, spellingCorrect = null) {
   }
 }
 
+function setOfflineMode(offline) {
+  state.offlineMode = Boolean(offline);
+  localStorage.setItem("wa:offlineMode", state.offlineMode ? "1" : "0");
+  if (state.offlineMode) setSearchMode("basic");
+  renderSettingsMode();
+  updateMode();
+}
+
+function renderSettingsMode() {
+  $$(".settings-mode-btn").forEach((btn) => {
+    btn.classList.toggle("active", (btn.dataset.settingsMode === "offline") === state.offlineMode);
+  });
+}
+
+async function loadSettings() {
+  renderSettingsMode();
+  if (state.staticMode) return;
+  try {
+    const data = await fetchJson("/api/settings");
+    $("#settingsBase").value = data.baseUrl || "";
+    $("#settingsModel").value = data.model || "";
+    $("#settingsMax").value = data.maxTokens || 16000;
+    $("#settingsTimeout").value = data.timeoutMs || 180000;
+    $("#settingsKey").value = "";
+    $("#settingsStatus").textContent = data.hasKey
+      ? `已保存 key · ${data.model}${data.online ? "" : "（当前离线）"}`
+      : "还没有保存 API key";
+    $("#settingsStatus").className = "form-error";
+  } catch (error) {
+    $("#settingsStatus").textContent = `读取设置失败：${error.message}`;
+    $("#settingsStatus").className = "form-error settings-status-bad";
+  }
+}
+
+function openSettings() {
+  if (state.staticMode) {
+    toast("静态版不支持修改模型接口");
+    return;
+  }
+  openModal("settingsOverlay");
+  loadSettings();
+}
+
+function settingsPayload() {
+  return {
+    baseUrl: $("#settingsBase").value.trim(),
+    model: $("#settingsModel").value.trim(),
+    apiKey: $("#settingsKey").value.trim(),
+    maxTokens: Number($("#settingsMax").value || 16000),
+    timeoutMs: Number($("#settingsTimeout").value || 180000),
+  };
+}
+
+async function testSettings() {
+  const status = $("#settingsStatus");
+  const btn = $("#testSettings");
+  status.className = "form-error";
+  status.textContent = "正在测试…";
+  btn.disabled = true;
+  try {
+    const data = await fetchJson("/api/settings/test", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(settingsPayload()),
+    });
+    status.className = "form-error settings-status-ok";
+    status.textContent = `连接成功 · ${data.model} · ${data.latencyMs} ms`;
+  } catch (error) {
+    status.className = "form-error settings-status-bad";
+    status.textContent = `连接失败：${error.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function saveSettings(event) {
+  event.preventDefault();
+  const status = $("#settingsStatus");
+  const btn = $("#saveSettings");
+  status.className = "form-error";
+  status.textContent = "正在保存…";
+  btn.disabled = true;
+  try {
+    const data = await fetchJson("/api/settings", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(settingsPayload()),
+    });
+    state.demoMode = !data.hasKey;
+    state.model = data.model;
+    renderSettingsMode();
+    setSearchMode("basic");
+    updateMode();
+    $("#settingsKey").value = "";
+    status.className = "form-error settings-status-ok";
+    status.textContent = `已保存 · ${data.model}${data.hasKey ? "" : "（还没有 key）"}`;
+    toast("模型接口已保存");
+  } catch (error) {
+    status.className = "form-error settings-status-bad";
+    status.textContent = `保存失败：${error.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 function openMethod() {
   const dialog = $("#methodDialog");
   if (typeof dialog.showModal === "function") dialog.showModal();
@@ -1568,12 +1679,12 @@ function entryToMarkdown(entry) {
 }
 
 function setSearchMode(mode) {
-  if (state.staticMode) mode = "basic";
+  if (state.staticMode || state.offlineMode) mode = "basic";
   state.searchMode = mode === "full" ? "full" : "basic";
   localStorage.setItem("wa:searchMode", state.searchMode);
   $$("#searchMode [data-search-mode]").forEach((b) => {
     b.classList.toggle("active", b.dataset.searchMode === state.searchMode);
-    if (state.staticMode && b.dataset.searchMode === "full") b.classList.add("hidden");
+    if ((state.staticMode || state.offlineMode) && b.dataset.searchMode === "full") b.classList.add("hidden");
   });
   const label = $("#generateBtn span");
   if (label) label.textContent = state.searchMode === "full" ? "开始解剖" : "查看词条";
@@ -1600,12 +1711,14 @@ function renderStaticEntry(payload) {
     card.topic ? badge(card.topic, "green") : "",
     payload.hasFull ? badge("已有完整解剖", "accent") : badge("基础卡", "gold"),
   ].join("");
-  const fullButton = (!state.staticMode || payload.hasFull)
+  const fullButton = (!state.staticMode && !state.offlineMode || payload.hasFull)
     ? `<button type="button" class="primary-btn" id="staticFull">${payload.hasFull ? "打开完整解剖" : "生成完整解剖"}</button>`
     : "";
   const note = state.staticMode
     ? "静态版：这是预置词汇卡，不调用模型。背单词、测验、生词本都能直接用；完整 12 层解剖只对已缓存词条开放。"
-    : "这是预置词汇卡，不调用模型。5,829 条四级词/词组都已带释义；音标、例句、词根、同义和主题有就一并预置，没有的留空。背单词、测验、生词本都能直接用。完整 12 层解剖需要 AI 生成，第一次约 2–3 分钟。";
+    : state.offlineMode
+      ? "离线模式：这是预置词汇卡，不调用模型。要生成完整 12 层，请到「接口」里切回联网。"
+      : "这是预置词汇卡，不调用模型。5,829 条四级词/词组都已带释义；音标、例句、词根、同义和主题有就一并预置，没有的留空。背单词、测验、生词本都能直接用。完整 12 层解剖需要 AI 生成，第一次约 2–3 分钟。";
   $("#staticBody").innerHTML = `
     <div class="static-grid">
       <div class="static-cell"><span class="mini-label">音标</span><strong>${esc(card.phon || "—")}</strong></div>
@@ -1808,6 +1921,13 @@ function bindStaticEvents() {
   $("#quizBtn").addEventListener("click", () => openQuiz(state.quiz.type || "choice"));
   $("#wordbookBtn").addEventListener("click", openWordbook);
   $("#accountBtn").addEventListener("click", openAccount);
+  $("#settingsBtn").addEventListener("click", openSettings);
+  $("#closeSettings").addEventListener("click", () => closeModal("settingsOverlay"));
+  $("#settingsForm").addEventListener("submit", saveSettings);
+  $("#testSettings").addEventListener("click", testSettings);
+  $$(".settings-mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setOfflineMode(btn.dataset.settingsMode === "offline"));
+  });
   $("#closeStudy").addEventListener("click", () => closeModal("studyOverlay"));
   $$(".study-tab").forEach((btn) => {
     btn.addEventListener("click", () => openStudy(btn.dataset.studyMode));
@@ -1874,6 +1994,7 @@ function bindStaticEvents() {
     else if (!$("#quizOverlay").classList.contains("hidden")) closeModal("quizOverlay");
     else if (!$("#wordbookOverlay").classList.contains("hidden")) closeModal("wordbookOverlay");
     else if (!$("#accountOverlay").classList.contains("hidden")) closeModal("accountOverlay");
+    else if (!$("#settingsOverlay").classList.contains("hidden")) closeModal("settingsOverlay");
   });
   $("#closeDialog").addEventListener("click", closeMethod);
   $("#methodDialog").addEventListener("click", (event) => {

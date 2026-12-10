@@ -24,6 +24,7 @@
       <button type="button" id="quizBtn">测验</button>
       <button type="button" id="wordbookBtn">生词本 <span class="nav-count" id="wordbookCount">0</span></button>
       <button type="button" id="accountBtn">登录</button>
+      <button type="button" id="settingsBtn">接口</button>
       <button type="button" id="methodBtn">方法</button>
       <span class="mode-pill" id="modePill"><i></i><span>加载中</span></span>
     </nav>
@@ -336,6 +337,37 @@ PORT=8787</code></pre>
         <p class="account-sync">生词本同步：<span id="accountSyncState">已同步</span></p>
         <button type="button" class="ghost-btn" id="logoutBtn">退出登录</button>
       </div>
+    </div>
+  </div>
+
+  <div id="settingsOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="overlay-shell settings-shell">
+      <header class="overlay-head">
+        <div>
+          <p class="eyebrow">MODEL API</p>
+          <h2 id="settingsTitle">模型接口</h2>
+        </div>
+        <button type="button" class="icon-btn" id="closeSettings" aria-label="关闭">×</button>
+      </header>
+      <div class="settings-mode">
+        <button type="button" class="settings-mode-btn active" data-settings-mode="online">联网生成</button>
+        <button type="button" class="settings-mode-btn" data-settings-mode="offline">离线词库</button>
+      </div>
+      <form id="settingsForm" class="account-form">
+        <label class="form-field"><span>API 地址</span><input id="settingsBase" placeholder="https://api.deepseek.com/v1" autocomplete="off"></label>
+        <label class="form-field"><span>模型</span><input id="settingsModel" placeholder="deepseek-v4-pro" autocomplete="off"></label>
+        <label class="form-field"><span>API Key</span><input id="settingsKey" type="password" placeholder="已保存时留空，不修改" autocomplete="new-password"></label>
+        <div class="settings-grid">
+          <label class="form-field"><span>最大输出 tokens</span><input id="settingsMax" type="number" min="512" max="32000" step="256"></label>
+          <label class="form-field"><span>超时 ms</span><input id="settingsTimeout" type="number" min="10000" max="600000" step="1000"></label>
+        </div>
+        <p class="form-error" id="settingsStatus"></p>
+        <div class="settings-actions">
+          <button type="button" class="ghost-btn" id="testSettings">测试连接</button>
+          <button type="submit" class="primary-btn" id="saveSettings">保存</button>
+        </div>
+      </form>
+      <p class="account-note">只在本机后端生效。GitHub Pages 静态版不会显示此面板；密钥只保存在本机 <code>data/model-config.json</code>，不进仓库。</p>
     </div>
   </div>
 
