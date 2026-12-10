@@ -24,6 +24,15 @@ const state = {
   carefulSubmitted: false,
   translation: "",
   checks: {},
+  listenMarks: {},
+  listenRate: 1,
+  listenChain: false,
+  listenCurrent: "1",
+  listenTimer: {
+    left: 60,
+    running: false,
+    id: null,
+  },
   timer: {
     left: 30 * 60,
     running: false,
@@ -53,6 +62,10 @@ function loadSaved() {
     state.carefulSubmitted = Boolean(saved.carefulSubmitted);
     state.translation = saved.translation || "";
     state.checks = saved.checks || {};
+    state.listenMarks = saved.listenMarks || {};
+    state.listenRate = Number(saved.listenRate) || 1;
+    state.listenChain = Boolean(saved.listenChain);
+    state.listenCurrent = saved.listenCurrent || "1";
   } catch {
     // ignore corrupted storage
   }
@@ -69,6 +82,10 @@ function saveState() {
     carefulSubmitted: state.carefulSubmitted,
     translation: state.translation,
     checks: state.checks,
+    listenMarks: state.listenMarks,
+    listenRate: state.listenRate,
+    listenChain: state.listenChain,
+    listenCurrent: state.listenCurrent,
   }));
 }
 
@@ -94,6 +111,7 @@ function renderTabs() {
 
 function switchTab(tab) {
   if (!TABS.some(([id]) => id === tab)) tab = "writing";
+  if (state.tab === "listening" && tab !== "listening") stopListening();
   state.tab = tab;
   location.hash = tab;
   renderTabs();
@@ -105,10 +123,12 @@ function renderProgress() {
   const matchingDone = Object.values(state.matching).filter(Boolean).length;
   const clozeDone = Object.values(state.cloze).filter(Boolean).length;
   const carefulDone = Object.values(state.careful).filter(Boolean).length;
+  const listenMarked = Object.keys(state.listenMarks).length;
   $("#examProgress").innerHTML = `
     <span class="exam-chip">长篇匹配 <b>${matchingDone}/10</b></span>
     <span class="exam-chip">选词填空 <b>${clozeDone}/10</b></span>
     <span class="exam-chip">仔细阅读 <b>${carefulDone}/10</b></span>
+    <span class="exam-chip">听力标记 <b>${listenMarked}</b></span>
     <span class="exam-chip">写作提纲 <b>${state.outline.trim() ? "已写" : "未写"}</b></span>
     <span class="exam-chip">翻译草稿 <b>${state.translation.trim() ? "已写" : "未写"}</b></span>`;
 }
@@ -175,21 +195,107 @@ function renderWriting() {
   </article>`;
 }
 
+function listenQuestions() {
+  return state.data.listening.sections.flatMap((section) =>
+    section.questions.map((q) => ({ ...q, section: section.title })));
+}
+
+function listenCurrentQuestion() {
+  const all = listenQuestions();
+  return all.find((q) => q.id === state.listenCurrent) || all[0];
+}
+
+function listenMarkCount(q) {
+  return q.options.filter((o) => state.listenMarks[`${q.id}:${o.letter}`]).length;
+}
+
 function renderListening() {
   const l = state.data.listening;
-  const blocks = l.sections.map((section) => `
-    <article class="exam-card">
-      <div class="exam-kicker">${esc(section.title)}</div>
-      ${section.questions.map((q) => `
-        <div class="exam-q">
-          <div class="exam-q-head"><span class="exam-q-num">${esc(q.id)}</span><span class="exam-q-text">Choose the best answer.</span></div>
-          <div class="exam-options">
-            ${q.options.map((o) => `<div class="exam-option"><b>${esc(o.letter)}</b>${esc(o.text)}</div>`).join("")}
-          </div>
-        </div>`).join("")}
-    </article>`).join("");
-  return `<div class="exam-note"><strong>边界：</strong>${esc(l.note)}</div>
-    <div class="exam-grid">
+  const all = listenQuestions();
+  const current = listenCurrentQuestion();
+  const currentIndex = Math.max(0, all.findIndex((q) => q.id === current.id));
+  const total = all.length;
+  const progress = ((currentIndex + 1) / total) * 100;
+  const sectionChips = l.sections.map((s, i) => {
+    const first = s.questions[0]?.id;
+    const last = s.questions[s.questions.length - 1]?.id;
+    return `<button type="button" class="listen-sec-btn" data-listen-section="${i}">${esc(s.title)}<span>Q${esc(first)}–${esc(last)}</span></button>`;
+  }).join("");
+  const blocks = l.sections.map((section, si) => {
+    const first = section.questions[0]?.id;
+    const last = section.questions[section.questions.length - 1]?.id;
+    const questions = section.questions.map((q) => {
+      const marked = listenMarkCount(q);
+      const active = q.id === current.id ? " active" : "";
+      const options = q.options.map((o) => {
+        const eliminated = Boolean(state.listenMarks[`${q.id}:${o.letter}`]);
+        return `<button type="button" class="listen-option${eliminated ? " eliminated" : ""}" data-qid="${esc(q.id)}" data-letter="${esc(o.letter)}" aria-pressed="${eliminated}">
+          <b>${esc(o.letter)}</b><span>${esc(o.text)}</span>
+        </button>`;
+      }).join("");
+      return `<div class="exam-q listen-q${active}" data-qid="${esc(q.id)}" id="listen-q-${esc(q.id)}">
+        <div class="exam-q-head">
+          <span class="exam-q-num">Q${esc(q.id)}</span>
+          <span class="exam-q-text">Choose the best answer.</span>
+          <span class="listen-q-mark">${marked ? `已排除 ${marked}` : ""}</span>
+        </div>
+        <div class="listen-options">${options}</div>
+      </div>`;
+    }).join("");
+    return `<article class="exam-card listen-section" data-listen-section="${si}" id="listen-section-${si}">
+      <div class="listen-section-head">
+        <div><div class="exam-kicker">SECTION ${String.fromCharCode(65 + si)} · LISTENING</div><h2>${esc(section.title)}</h2></div>
+        <span class="listen-range">Q${esc(first)}–${esc(last)}</span>
+      </div>
+      ${questions}
+    </article>`;
+  }).join("");
+
+  return `<div class="exam-note"><strong>边界：</strong>${esc(l.note)}
+    <br><strong>本地听力训练：</strong>选项朗读、逐题跳转、预读计时、排除标记，全部在浏览器本地完成，不调用 API。
+    <br><strong>注意：</strong>当前题库没有真题音频和原文，所以这里朗读的是“选项”，不是整套听力音频；不伪造答案。</div>
+
+    <div class="listen-dock" id="listenDock">
+      <div class="listen-main">
+        <button type="button" class="listen-play" id="listenPlay" aria-label="朗读当前题选项">▶</button>
+        <div class="listen-now"><b id="listenNow">Q${esc(current.id)}</b><small id="listenNowSub">选项朗读 · 非真题音频 · ←/→ 切题</small></div>
+        <div class="listen-jump">
+          <button type="button" class="listen-skip" id="listenPrev" aria-label="上一题">←</button>
+          <span id="listenPos">${currentIndex + 1} / ${total}</span>
+          <button type="button" class="listen-skip" id="listenNext" aria-label="下一题">→</button>
+        </div>
+      </div>
+      <div class="listen-tools">
+        <label class="listen-rate">语速
+          <select id="listenRate">
+            ${[0.8, 1, 1.15, 1.3].map((r) => `<option value="${r}" ${state.listenRate === r ? "selected" : ""}>${r.toFixed(2)}×</option>`).join("")}
+          </select>
+        </label>
+        <button type="button" class="listen-tool${state.listenChain ? " active" : ""}" id="listenChain">连续朗读</button>
+        <button type="button" class="listen-tool" id="listenTimerStart">预读 60s</button>
+        <span class="listen-timer" id="listenTimerText">01:00</span>
+        <button type="button" class="listen-tool" id="listenClear">清除标记</button>
+      </div>
+      <div class="listen-bar"><i id="listenBar" style="width:${progress}%"></i></div>
+    </div>
+
+    <div class="listen-sections">${sectionChips}</div>
+    ${blocks}
+
+    <div class="exam-grid listen-help">
+      <article class="exam-card">
+        <div class="exam-kicker">HOW TO USE</div>
+        <h2>听力怎么练</h2>
+        <p class="exam-sub">先按「预读 60s」快速扫选项，再点「朗读当前题选项」做听觉辨认；听到不确定的选项就点一下标记排除。这里没有答案，所以只练预读和听觉定位，不冒充完整真题。</p>
+        <div class="exam-actions">
+          <button type="button" class="exam-btn" id="listenJumpFirst">回到 Q1</button>
+          <button type="button" class="exam-btn" id="listenClearBottom">清除全部标记</button>
+        </div>
+      </article>
+      ${diagnosisCard(l.diagnosis)}
+    </div>
+
+    <div class="exam-grid listen-prep">
       <article class="exam-card">
         <div class="exam-kicker">PRE-READ</div>
         <h2>先预读，再听</h2>
@@ -198,9 +304,230 @@ function renderListening() {
         <details class="exam-collapse"><summary>展开：13 类“等于没说”</summary><div>${table([["—", "词/短语", "为什么信息量低"], ...l.emptyWords.map((x, i) => [String(i + 1), x[0], x[1]])], ["#", "词/短语", "为什么信息量低"])}</div></details>
         <details class="exam-collapse"><summary>展开：七级优先级</summary><div>${table(l.priority, ["优先级", "判据", "用法"])}</div></details>
       </article>
-      ${diagnosisCard(l.diagnosis)}
-    </div>
-    ${blocks}`;
+    </div>`;
+}
+
+let listenSpeaking = false;
+
+function listenTotal() {
+  return listenQuestions().length;
+}
+
+function stopListening() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  listenSpeaking = false;
+  const timer = state.listenTimer;
+  if (timer.id) clearInterval(timer.id);
+  timer.id = null;
+  timer.running = false;
+  timer.left = 60;
+  const play = $("#listenPlay");
+  if (play) play.textContent = "▶";
+  const timerText = $("#listenTimerText");
+  if (timerText) timerText.textContent = "01:00";
+  const timerBtn = $("#listenTimerStart");
+  if (timerBtn) timerBtn.textContent = "预读 60s";
+}
+
+function updateListenDock() {
+  const current = listenCurrentQuestion();
+  if (!current) return;
+  const all = listenQuestions();
+  const index = Math.max(0, all.findIndex((q) => q.id === current.id));
+  const pos = $("#listenPos");
+  if (pos) pos.textContent = `${index + 1} / ${all.length}`;
+  const now = $("#listenNow");
+  if (now) now.textContent = `Q${current.id}`;
+  const bar = $("#listenBar");
+  if (bar) bar.style.width = `${((index + 1) / all.length) * 100}%`;
+  $$(".listen-q").forEach((el) => el.classList.toggle("active", el.dataset.qid === current.id));
+  $$(".listen-sec-btn").forEach((btn) => {
+    const section = state.data.listening.sections[Number(btn.dataset.listenSection)];
+    const active = section?.questions.some((q) => q.id === current.id);
+    btn.classList.toggle("active", active);
+  });
+}
+
+function selectListenQuestion(qid, shouldScroll = true) {
+  const all = listenQuestions();
+  const current = all.find((q) => q.id === qid);
+  if (!current) return;
+  state.listenCurrent = current.id;
+  saveState();
+  updateListenDock();
+  if (shouldScroll) {
+    $(`#listen-q-${current.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+function listenStep(delta) {
+  const all = listenQuestions();
+  const index = all.findIndex((q) => q.id === state.listenCurrent);
+  const next = all[Math.max(0, Math.min(all.length - 1, index + delta))];
+  if (!next) return;
+  selectListenQuestion(next.id);
+  if (delta > 0 && index === all.length - 1) toast("已经是最后一题");
+  if (delta < 0 && index === 0) toast("已经是第一题");
+}
+
+function currentListenText() {
+  const q = listenCurrentQuestion();
+  if (!q) return "";
+  return `Question ${q.id}. ${q.options.map((o) => `${o.letter}. ${o.text}`).join(" ")}`;
+}
+
+function speakCurrentListen() {
+  if (!("speechSynthesis" in window)) {
+    toast("当前浏览器不支持语音朗读，请用 Edge / Chrome / Safari");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const text = currentListenText();
+  if (!text) return;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-US";
+  utterance.rate = Number(state.listenRate) || 1;
+  utterance.pitch = 1;
+  const voices = window.speechSynthesis.getVoices();
+  const english = voices.find((v) => /^en(-|_)/i.test(v.lang));
+  if (english) utterance.voice = english;
+  listenSpeaking = true;
+  const play = $("#listenPlay");
+  if (play) play.textContent = "⏸";
+  utterance.onend = () => {
+    listenSpeaking = false;
+    if (play) play.textContent = "▶";
+    if (state.listenChain) {
+      const all = listenQuestions();
+      const index = all.findIndex((q) => q.id === state.listenCurrent);
+      if (index >= 0 && index < all.length - 1) {
+        selectListenQuestion(all[index + 1].id, false);
+        setTimeout(() => {
+          if (state.tab === "listening" && state.listenChain) speakCurrentListen();
+        }, 550);
+      }
+    }
+  };
+  utterance.onerror = () => {
+    listenSpeaking = false;
+    if (play) play.textContent = "▶";
+    toast("朗读失败，请检查系统英文语音");
+  };
+  window.speechSynthesis.speak(utterance);
+}
+
+function toggleListenSpeech() {
+  if (!("speechSynthesis" in window)) {
+    toast("当前浏览器不支持语音朗读");
+    return;
+  }
+  if (window.speechSynthesis.speaking) {
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      listenSpeaking = true;
+      const play = $("#listenPlay");
+      if (play) play.textContent = "⏸";
+    } else {
+      window.speechSynthesis.pause();
+      listenSpeaking = false;
+      const play = $("#listenPlay");
+      if (play) play.textContent = "▶";
+    }
+    return;
+  }
+  speakCurrentListen();
+}
+
+function updateListenTimer() {
+  const text = $("#listenTimerText");
+  if (!text) return;
+  const left = Math.max(0, state.listenTimer.left);
+  text.textContent = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+  text.classList.toggle("warn", left <= 10);
+}
+
+function startListenTimer() {
+  const timer = state.listenTimer;
+  if (timer.running) {
+    clearInterval(timer.id);
+    timer.id = null;
+    timer.running = false;
+    timer.left = 60;
+    $("#listenTimerStart").textContent = "预读 60s";
+    updateListenTimer();
+    return;
+  }
+  timer.running = true;
+  timer.left = 60;
+  $("#listenTimerStart").textContent = "停止预读";
+  updateListenTimer();
+  timer.id = setInterval(() => {
+    timer.left -= 1;
+    updateListenTimer();
+    if (timer.left <= 0) {
+      clearInterval(timer.id);
+      timer.id = null;
+      timer.running = false;
+      $("#listenTimerStart").textContent = "重新预读";
+      toast("预读时间到，开始听选项");
+    }
+  }, 1000);
+}
+
+function clearListenMarks() {
+  state.listenMarks = {};
+  saveState();
+  $$(".listen-option").forEach((btn) => {
+    btn.classList.remove("eliminated");
+    btn.setAttribute("aria-pressed", "false");
+  });
+  $$(".listen-q-mark").forEach((el) => { el.textContent = ""; });
+  renderProgress();
+  toast("听力标记已清除");
+}
+
+function bindListeningEvents() {
+  if (state.tab !== "listening") return;
+  updateListenDock();
+  $("#listenPlay")?.addEventListener("click", toggleListenSpeech);
+  $("#listenPrev")?.addEventListener("click", () => listenStep(-1));
+  $("#listenNext")?.addEventListener("click", () => listenStep(1));
+  $("#listenRate")?.addEventListener("change", (event) => {
+    state.listenRate = Number(event.target.value) || 1;
+    saveState();
+    if (listenSpeaking) speakCurrentListen();
+  });
+  $("#listenChain")?.addEventListener("click", () => {
+    state.listenChain = !state.listenChain;
+    $("#listenChain").classList.toggle("active", state.listenChain);
+    saveState();
+    toast(state.listenChain ? "连续朗读已开启" : "连续朗读已关闭");
+  });
+  $("#listenTimerStart")?.addEventListener("click", startListenTimer);
+  $("#listenClear")?.addEventListener("click", clearListenMarks);
+  $("#listenClearBottom")?.addEventListener("click", clearListenMarks);
+  $("#listenJumpFirst")?.addEventListener("click", () => selectListenQuestion("1"));
+  $$(".listen-sec-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const section = state.data.listening.sections[Number(btn.dataset.listenSection)];
+      if (section?.questions[0]) selectListenQuestion(section.questions[0].id);
+    });
+  });
+  $$(".listen-option").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = `${btn.dataset.qid}:${btn.dataset.letter}`;
+      const next = !state.listenMarks[key];
+      if (next) state.listenMarks[key] = true;
+      else delete state.listenMarks[key];
+      btn.classList.toggle("eliminated", next);
+      btn.setAttribute("aria-pressed", String(next));
+      const q = listenQuestions().find((item) => item.id === btn.dataset.qid);
+      const mark = $(`#listen-q-${btn.dataset.qid} .listen-q-mark`);
+      if (mark && q) mark.textContent = listenMarkCount(q) ? `已排除 ${listenMarkCount(q)}` : "";
+      saveState();
+      renderProgress();
+    });
+  });
 }
 
 function table(rows, headers) {
@@ -356,6 +683,10 @@ function renderTranslation() {
 }
 
 function bindTabEvents() {
+  if (state.tab === "listening") {
+    bindListeningEvents();
+    return;
+  }
   if (state.tab === "writing") {
     $("#writingOutline")?.addEventListener("input", (e) => {
       state.outline = e.target.value;
@@ -659,6 +990,20 @@ async function init() {
   window.addEventListener("hashchange", () => {
     const next = location.hash.replace("#", "");
     if (TABS.some(([id]) => id === next) && next !== state.tab) switchTab(next);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (state.tab !== "listening") return;
+    if (event.target.closest("input, textarea, select")) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      listenStep(-1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      listenStep(1);
+    } else if (event.code === "Space") {
+      event.preventDefault();
+      toggleListenSpeech();
+    }
   });
   try {
     const res = await fetch("./data/cet4-2024-06.json");
