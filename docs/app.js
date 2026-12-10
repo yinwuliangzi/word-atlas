@@ -1226,6 +1226,61 @@ function nextStudy(known) {
   renderStudy();
 }
 
+function exportStars() {
+  if (!state.stars.length) {
+    toast("生词本是空的，暂时没有可导出的内容");
+    return;
+  }
+  const payload = {
+    app: "word-atlas",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    count: state.stars.length,
+    stars: state.stars,
+  };
+  downloadText("word-atlas-生词本.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+  toast(`已导出 ${state.stars.length} 条生词`);
+}
+
+function normalizeImportedStars(raw) {
+  const items = Array.isArray(raw) ? raw : Array.isArray(raw?.stars) ? raw.stars : null;
+  if (!items) throw new Error("文件里没有 stars 数组");
+  const out = [];
+  const seen = new Set();
+  for (const item of items.slice(0, 5000)) {
+    const word = String(item?.word || "").trim();
+    const scope = String(item?.scope || "").trim();
+    if (!word || !scope) continue;
+    const key = starKey(word, scope);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      word,
+      scope,
+      brief: String(item?.brief || ""),
+      meaning: String(item?.meaning || item?.brief || ""),
+      ts: Number(item?.ts) || Date.now(),
+    });
+  }
+  return out;
+}
+
+async function importStars(file) {
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const incoming = normalizeImportedStars(JSON.parse(text));
+    const existing = new Set(state.stars.map((x) => starKey(x.word, x.scope)));
+    const added = incoming.filter((x) => !existing.has(starKey(x.word, x.scope)));
+    saveStars([...state.stars, ...added]);
+    renderWordbook();
+    syncStarButtons();
+    toast(`导入 ${incoming.length} 条，新增 ${added.length} 条`);
+  } catch (error) {
+    toast(`导入失败：${error.message}`);
+  }
+}
+
 function openWordbook() {
   openModal("wordbookOverlay");
   updateWordbookCount();
@@ -1627,8 +1682,8 @@ function closeMethod() {
   else dialog.removeAttribute("open");
 }
 
-function downloadText(filename, text) {
-  const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+function downloadText(filename, text, type = "text/markdown;charset=utf-8") {
+  const blob = new Blob([text], { type });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = filename;
@@ -1954,6 +2009,13 @@ function bindStaticEvents() {
   $("#reviewStars").addEventListener("click", () => {
     closeModal("wordbookOverlay");
     openStudy("wrong");
+  });
+  $("#exportStars").addEventListener("click", exportStars);
+  $("#importStarsBtn").addEventListener("click", () => $("#importStarsInput").click());
+  $("#importStarsInput").addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    await importStars(file);
+    event.target.value = "";
   });
   $("#clearStars").addEventListener("click", () => {
     if (!state.stars.length) return;

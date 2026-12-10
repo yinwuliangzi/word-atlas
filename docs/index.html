@@ -273,10 +273,14 @@ PORT=8787</code></pre>
         <span id="wordbookMeta">0 个词</span>
         <div class="wordbook-tools">
           <button type="button" class="primary-sm" id="reviewStars">复习生词本</button>
+          <button type="button" class="ghost-btn" id="exportStars">导出</button>
+          <button type="button" class="ghost-btn" id="importStarsBtn">导入</button>
+          <input type="file" id="importStarsInput" accept="application/json,.json" hidden>
           <button type="button" class="ghost-btn" id="clearStars">清空</button>
         </div>
       </div>
       <div id="wordbookList" class="wordbook-list"></div>
+      <p class="wordbook-sync-note">换设备：先点「导出」保存 JSON，再到新设备点「导入」。不依赖账号，也不需要后端。</p>
     </div>
   </div>
 
@@ -367,7 +371,7 @@ PORT=8787</code></pre>
           <button type="submit" class="primary-btn" id="saveSettings">保存</button>
         </div>
       </form>
-      <p class="account-note">只在本机后端生效。GitHub Pages 静态版不会显示此面板；密钥只保存在本机 <code>data/model-config.json</code>，不进仓库。</p>
+      <p class="account-note">只在本机后端生效。GitHub Pages 静态版不会显示此面板；密钥只保存在本机 <code>data/model-config.json</code>，不进仓库。<br>内置执行宪法 v1.0：生成结果始终按 G2 AI 草稿处理。</p>
     </div>
   </div>
 
