@@ -10,9 +10,11 @@ services:
       - key: LLM_API_KEY
         sync: false
       - key: LLM_BASE_URL
-        value: https://yenlook.cn/v1
+        value: https://api.deepseek.com/v1
       - key: LLM_MODEL
-        value: gpt-5.6-sol
+        value: deepseek-v4-pro
+      - key: LLM_MAX_TOKENS
+        value: "16000"
       - key: HOST
         value: 0.0.0.0
       - key: COOKIE_SECURE
