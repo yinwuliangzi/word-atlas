@@ -951,7 +951,7 @@ function setStudyTab(mode) {
   $$(".study-tab").forEach((b) => b.classList.toggle("active", b.dataset.studyMode === mode));
 }
 
-async function openStudy(mode = "seq") {
+async function openStudy(mode = "seq", opts = {}) {
   if (mode === "all") mode = "seq";
   if (mode === "stars") mode = "wrong";
   const reviewMode = mode === "wrong";
@@ -968,7 +968,7 @@ async function openStudy(mode = "seq") {
   try {
     if (mode === "seq") {
       const saved = loadSeq(state.scope);
-      const offset = Number(saved.offset) || 0;
+      const offset = Number.isFinite(opts.offset) ? Math.max(0, Number(opts.offset)) : Number(saved.offset) || 0;
       const total = Number(saved.total) || 0;
       const rev = Boolean(saved.reversed);
       if (rev && total && offset >= total) {
@@ -983,7 +983,7 @@ async function openStudy(mode = "seq") {
       saveSeq(state.scope, { ...saved, total: seqTotal });
       state.study = {
         deck: cards,
-        index: 0,
+        index: opts.landing === "last" ? Math.max(0, cards.length - 1) : 0,
         revealed: false,
         known: new Set(),
         mode,
@@ -997,6 +997,15 @@ async function openStudy(mode = "seq") {
           loading: false,
         },
       };
+      if ((Number.isFinite(opts.offset) || opts.landing) && cards.length) {
+        saveSeq(state.scope, {
+          ...saved,
+          offset: state.study.seq.offset + state.study.index,
+          total: seqTotal,
+          reversed: rev,
+          bookmarked: Boolean(saved.bookmarked),
+        });
+      }
       if (rev && data.done && cards.length === 0) {
         renderSeqDone(true);
         return;
@@ -1162,8 +1171,12 @@ function renderStudy() {
         <div class="study-prompt">点击翻面 / 看释义</div>
       </div>`;
     actions.innerHTML = `
+      <button type="button" class="ghost-btn study-nav-btn" id="studyPrev">← 上一个</button>
       <button type="button" class="primary-btn" id="studyReveal">翻面</button>
+      <button type="button" class="ghost-btn study-nav-btn" id="studyNext">下一个 →</button>
       <button type="button" class="ghost-btn" id="studyStarBtn">${starred ? "★ 已在生词本" : "☆ 加入生词本"}</button>`;
+    $("#studyPrev")?.addEventListener("click", studyPrev);
+    $("#studyNext")?.addEventListener("click", studyNextNav);
     $("#studyReveal")?.addEventListener("click", () => { s.revealed = true; renderStudy(); });
     $("#studyCard")?.addEventListener("click", () => { s.revealed = true; renderStudy(); });
     $("#studyCard")?.addEventListener("keydown", (event) => {
@@ -1186,8 +1199,12 @@ function renderStudy() {
         </div>
       </div>`;
     actions.innerHTML = `
+      <button type="button" class="ghost-btn study-nav-btn" id="studyPrev">← 上一个</button>
       <button type="button" class="ghost-btn" id="studyUnknown">不认识，加入生词本</button>
-      <button type="button" class="primary-btn" id="studyKnown">认识，下一个</button>`;
+      <button type="button" class="primary-btn" id="studyKnown">认识，下一个</button>
+      <button type="button" class="ghost-btn study-nav-btn" id="studyNext">下一个 →</button>`;
+    $("#studyPrev")?.addEventListener("click", studyPrev);
+    $("#studyNext")?.addEventListener("click", studyNextNav);
     $("#studyUnknown")?.addEventListener("click", () => nextStudy(false));
     $("#studyKnown")?.addEventListener("click", () => nextStudy(true));
   }
@@ -1224,6 +1241,49 @@ function nextStudy(known) {
     });
   }
   renderStudy();
+}
+
+function saveStudyPosition() {
+  const s = state.study;
+  if (s.mode !== "seq") return;
+  saveSeq(state.scope, {
+    offset: Number(s.seq.offset) + s.index,
+    reversed: s.reversed,
+    bookmarked: s.bookmarked,
+    total: s.seq.total,
+  });
+}
+
+function studyPrev() {
+  const s = state.study;
+  if (s.index > 0) {
+    s.index -= 1;
+    s.revealed = false;
+    saveStudyPosition();
+    renderStudy();
+    return;
+  }
+  if (s.mode === "seq" && Number(s.seq.offset) > 0) {
+    openStudy("seq", { offset: Math.max(0, Number(s.seq.offset) - SEQ_PAGE), landing: "last" });
+    return;
+  }
+  toast(s.mode === "seq" ? "已经是第一个词了" : "已经是本组第一个了");
+}
+
+function studyNextNav() {
+  const s = state.study;
+  if (s.index < s.deck.length - 1) {
+    s.index += 1;
+    s.revealed = false;
+    saveStudyPosition();
+    renderStudy();
+    return;
+  }
+  if (s.mode === "seq" && Number(s.seq.loadedEnd) < Number(s.seq.total)) {
+    openStudy("seq", { offset: Number(s.seq.loadedEnd) });
+    return;
+  }
+  toast(s.mode === "seq" ? "已经是最后一个词了" : "已经是本组最后一个了");
 }
 
 function exportStars() {

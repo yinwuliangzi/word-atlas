@@ -1029,6 +1029,7 @@ body.modal-open { overflow: hidden; }
 .study-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .study-actions .primary-btn { min-height: 44px; min-width: 120px; }
 .study-actions .ghost-btn { min-height: 44px; min-width: 120px; }
+.study-actions .study-nav-btn { min-width: 96px; }
 .study-hint { margin: 14px 0 0; color: var(--faint); font-size: 10px; font-family: var(--mono); }
 .study-empty { padding: 60px 20px; text-align: center; border: 1px dashed var(--line); color: var(--muted); }
 .study-empty strong { display: block; margin-bottom: 8px; font-family: var(--serif); font-size: 25px; font-weight: 400; color: var(--ink); }
